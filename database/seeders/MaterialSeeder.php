@@ -7,7 +7,8 @@ use Illuminate\Database\Seeder;
 
 /**
  * Catálogo real de productos con su precio por m³ (COP).
- * El stock inicial es de ejemplo hasta que la empresa entregue el inventario real.
+ * El stock es de ejemplo; en producción empieza en 0 y el administrador carga el
+ * inventario real en Materiales (sin stock, el material no aparece para vender).
  */
 class MaterialSeeder extends Seeder
 {
@@ -27,7 +28,10 @@ class MaterialSeeder extends Seeder
     public function run(): void
     {
         foreach (self::PRODUCTOS as $producto) {
-            Material::query()->firstOrCreate(['nombre' => $producto['nombre']], $producto);
+            Material::query()->firstOrCreate(
+                ['nombre' => $producto['nombre']],
+                app()->isProduction() ? [...$producto, 'stock_m3' => 0] : $producto,
+            );
         }
     }
 }
