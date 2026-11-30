@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Enums\Rol;
+use App\Models\Auditoria;
+use App\Models\Remision;
 use App\Models\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -162,5 +164,71 @@ class EquipoControllerTest extends TestCase
 
         $response->assertForbidden();
         $this->assertFalse(Hash::check('nueva-clave-99', $otro->fresh()->password));
+    }
+
+    public function test_deleting_a_seller_with_history_keeps_their_remisiones_but_blocks_access(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $vendedor = User::factory()->create(['name' => 'Gilberto Pineda', 'email' => 'gilberto@canteralajitas.test']);
+        $remision = Remision::factory()->for($vendedor, 'vendedor')->create();
+
+        $this->actingAs($admin)->delete(route('equipo.destroy', $vendedor))->assertRedirect(route('equipo.index'));
+
+        $this->assertSoftDeleted($vendedor);
+        $lista = $this->actingAs($admin)->get(route('equipo.index'))->assertSee('Ver usuarios eliminados (1)');
+        $this->assertNotContains($vendedor->id, $lista->viewData('usuarios')->modelKeys());
+        $this->actingAs($admin)->get(route('equipo.index', ['eliminados' => 1]))->assertSee('Gilberto Pineda')->assertSee('Restaurar');
+        $this->actingAs($admin)->get(route('remisiones.show', $remision))->assertOk()->assertSee('Gilberto Pineda');
+        $this->assertTrue(Auditoria::query()->where('accion', 'usuario.eliminado')->exists());
+
+        auth()->logout();
+        $this->post(route('login'), ['email' => 'gilberto@canteralajitas.test', 'password' => 'password']);
+        $this->assertGuest();
+    }
+
+    public function test_user_created_by_mistake_without_history_is_removed_completely(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $sinUso = User::factory()->create();
+
+        $this->actingAs($admin)->delete(route('equipo.destroy', $sinUso))->assertRedirect();
+
+        $this->assertModelMissing($sinUso);
+        $this->assertSame(0, User::withTrashed()->whereKey($sinUso->id)->count());
+    }
+
+    public function test_admin_cannot_delete_own_user(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->delete(route('equipo.destroy', $admin))->assertSessionHasErrorsIn('eliminar');
+
+        $this->assertNotSoftDeleted($admin);
+    }
+
+    public function test_restored_user_returns_to_the_list_and_can_log_in(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $vendedor = User::factory()->create(['email' => 'yuliana@canteralajitas.test']);
+        Remision::factory()->for($vendedor, 'vendedor')->create();
+        $this->actingAs($admin)->delete(route('equipo.destroy', $vendedor));
+
+        $this->actingAs($admin)->post(route('equipo.restaurar', $vendedor))->assertRedirect(route('equipo.index'));
+
+        $this->assertNotSoftDeleted($vendedor);
+        auth()->logout();
+        $this->post(route('login'), ['email' => 'yuliana@canteralajitas.test', 'password' => 'password']);
+        $this->assertAuthenticatedAs($vendedor->fresh());
+    }
+
+    public function test_creating_a_user_with_the_id_of_a_deleted_one_suggests_restoring(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $eliminado = User::factory()->create(['name' => 'Gilberto Pineda', 'cedula' => '86.044.519']);
+        Remision::factory()->for($eliminado, 'vendedor')->create();
+        $eliminado->delete();
+
+        $this->actingAs($admin)->post(route('equipo.store'), $this->datosNuevo(['email' => 'nuevo@cantera.test']))
+            ->assertSessionHasErrorsIn('usuario', ['cedula' => 'Ese dato es de Gilberto Pineda, que fue eliminado. Restáuralo desde "Usuarios eliminados" en vez de crearlo de nuevo.']);
     }
 }

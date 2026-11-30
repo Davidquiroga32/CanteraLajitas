@@ -106,8 +106,20 @@ class GuardarUsuarioRequest extends FormRequest
     {
         return [
             'cedula.regex' => 'La cédula solo puede tener números (ej. 1.121.845.330).',
-            'cedula.unique' => 'Ya existe un usuario con esa cédula.',
-            'email.unique' => 'Ya existe un usuario con ese correo.',
+            'cedula.unique' => $this->mensajeRepetido('cedula', 'Ya existe un usuario con esa cédula.'),
+            'email.unique' => $this->mensajeRepetido('email', 'Ya existe un usuario con ese correo.'),
         ];
+    }
+
+    /**
+     * Si el dato repetido es de un usuario eliminado, indica cómo traerlo de vuelta.
+     */
+    private function mensajeRepetido(string $campo, string $mensaje): string
+    {
+        $eliminado = User::onlyTrashed()->where($campo, $this->input($campo))->first();
+
+        return $eliminado
+            ? 'Ese dato es de '.$eliminado->name.', que fue eliminado. Restáuralo desde "Usuarios eliminados" en vez de crearlo de nuevo.'
+            : $mensaje;
     }
 }

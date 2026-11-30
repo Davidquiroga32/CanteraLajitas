@@ -66,7 +66,7 @@ class Remision extends Model
      */
     public function vendedor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'vendedor_id');
+        return $this->belongsTo(User::class, 'vendedor_id')->withTrashed();
     }
 
     /**
@@ -74,7 +74,7 @@ class Remision extends Model
      */
     public function anuladaPor(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'anulada_por_id');
+        return $this->belongsTo(User::class, 'anulada_por_id')->withTrashed();
     }
 
     /**

@@ -98,6 +98,8 @@ class TextoAuditoria
             'usuario.editado' => 'Editó el usuario '.$objeto.': '.self::cambios($d),
             'usuario.contrasena' => 'Asignó una contraseña nueva a '.$objeto.' y cerró sus sesiones abiertas',
             'usuario.contrasena_propia' => 'Cambió su propia contraseña',
+            'usuario.eliminado' => 'Eliminó al usuario '.$objeto.($d['definitivo'] ?? false ? ' (no tenía historial: se borró del todo)' : ' (se conservan sus remisiones y pagos)'),
+            'usuario.restaurado' => 'Restauró al usuario '.$objeto,
             'descarga' => 'Descargó '.(self::DESCARGAS[$d['ruta'] ?? ''] ?? 'un archivo').($registro->auditable ? ' de '.$objeto : '').self::filtros($d['filtros'] ?? []),
             default => $registro->accion,
         };
@@ -123,7 +125,7 @@ class TextoAuditoria
             $registro->auditable instanceof Remision => $registro->auditable->numeroFormateado(),
             $registro->auditable instanceof Comprador, $registro->auditable instanceof Material => $registro->auditable->nombre,
             $registro->auditable instanceof User => $registro->auditable->name,
-            default => '—',
+            default => (string) ($registro->datos['name'] ?? $registro->datos['nombre'] ?? '—'),
         };
     }
 

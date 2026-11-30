@@ -47,7 +47,7 @@ class Auditoria extends Model
      */
     public function user(): BelongsTo
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class)->withTrashed();
     }
 
     /**
@@ -55,6 +55,7 @@ class Auditoria extends Model
      */
     public function auditable(): MorphTo
     {
-        return $this->morphTo();
+        // Sin filtros globales: también encuentra a los usuarios eliminados.
+        return $this->morphTo()->withoutGlobalScopes();
     }
 }

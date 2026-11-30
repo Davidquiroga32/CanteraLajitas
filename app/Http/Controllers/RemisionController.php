@@ -41,7 +41,7 @@ class RemisionController extends Controller
                 ->withQueryString(),
             'totales' => $filtro->totales(),
             'materiales' => Material::query()->orderBy('nombre')->get(['id', 'nombre']),
-            'vendedores' => $request->user()->isAdmin() ? User::query()->orderBy('name')->get(['id', 'name']) : collect(),
+            'vendedores' => $request->user()->isAdmin() ? User::withTrashed()->orderBy('name')->get(['id', 'name']) : collect(),
         ]);
     }
 

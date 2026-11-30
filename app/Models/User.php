@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
@@ -21,7 +22,7 @@ use Illuminate\Support\Str;
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -63,6 +64,18 @@ class User extends Authenticatable
                 ->when($excepto, fn ($q, string $id) => $q->where('id', '!=', $id))
                 ->delete();
         }
+    }
+
+    /**
+     * Si ya dejó rastro en el sistema (remisiones, pagos, anulaciones o acciones
+     * en la auditoría). Con rastro no se borra del todo: se marca como eliminado.
+     */
+    public function tieneHistorial(): bool
+    {
+        return $this->remisiones()->exists()
+            || MovimientoCartera::query()->where('user_id', $this->id)->exists()
+            || Remision::query()->where('anulada_por_id', $this->id)->exists()
+            || Auditoria::query()->where('user_id', $this->id)->exists();
     }
 
     public function isAdmin(): bool

@@ -9,6 +9,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class EquipoController extends Controller
@@ -21,7 +22,10 @@ class EquipoController extends Controller
         $busqueda = trim((string) $request->query('q', ''));
         $digitosBusqueda = preg_replace('/\D/', '', $busqueda);
 
+        $verEliminados = $request->boolean('eliminados');
+
         $usuarios = User::query()
+            ->when($verEliminados, fn (Builder $q) => $q->onlyTrashed())
             ->when($busqueda !== '', function (Builder $query) use ($busqueda, $digitosBusqueda): void {
                 $query->where(function (Builder $query) use ($busqueda, $digitosBusqueda): void {
                     $query->where('name', 'like', '%'.$busqueda.'%')
@@ -41,6 +45,8 @@ class EquipoController extends Controller
         return view('equipo.index', [
             'usuarios' => $usuarios,
             'busqueda' => $busqueda,
+            'verEliminados' => $verEliminados,
+            'eliminados' => User::onlyTrashed()->count(),
         ]);
     }
 
@@ -86,5 +92,44 @@ class EquipoController extends Controller
         Auditoria::registrar('usuario.contrasena', $usuario);
 
         return to_route('equipo.index')->with('ok', 'Contraseña de "'.$usuario->name.'" cambiada. Dísela en persona.');
+    }
+
+    /**
+     * Quita a un usuario de la aplicación: ya no puede entrar y sale de la lista.
+     * Si tiene historial (remisiones, pagos, auditoría) se conserva marcado como
+     * eliminado para que sus documentos sigan mostrando su nombre; si no, se borra.
+     */
+    public function destroy(Request $request, User $usuario): RedirectResponse
+    {
+        if ($usuario->is($request->user())) {
+            return to_route('equipo.index')->withErrors(['eliminar' => 'No puedes eliminar tu propio usuario.'], 'eliminar');
+        }
+
+        $definitivo = ! $usuario->tieneHistorial();
+
+        DB::transaction(function () use ($usuario, $definitivo): void {
+            Auditoria::registrar('usuario.eliminado', $usuario, [
+                'name' => $usuario->name,
+                'cedula' => $usuario->cedula,
+                'definitivo' => $definitivo,
+            ]);
+
+            $usuario->cerrarSesiones();
+            $definitivo ? $usuario->forceDelete() : $usuario->delete();
+        });
+
+        return to_route('equipo.index')->with('ok', '"'.$usuario->name.'" fue eliminado: ya no puede entrar.'.($definitivo ? '' : ' Sus remisiones y pagos conservan su nombre. Si fue un error, restáuralo desde "Usuarios eliminados".'));
+    }
+
+    /**
+     * Devuelve a la lista a un usuario eliminado. Entra con su contraseña de antes.
+     */
+    public function restaurar(User $usuario): RedirectResponse
+    {
+        $usuario->restore();
+
+        Auditoria::registrar('usuario.restaurado', $usuario, ['name' => $usuario->name]);
+
+        return to_route('equipo.index')->with('ok', '"'.$usuario->name.'" volvió a la lista. Puede entrar con su contraseña de antes; si no la recuerda, asígnale una nueva.');
     }
 }

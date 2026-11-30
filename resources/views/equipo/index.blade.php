@@ -15,19 +15,32 @@
     <div x-data="{
             form: @js($formulario),
             clave: @js($clave),
+            borrar: { id: null, name: '', remisiones: 0 },
             nuevo() { this.form = @js($vacio); this.$dispatch('open-modal', 'usuario') },
             editar(u) { this.form = { ...u }; this.$dispatch('open-modal', 'usuario') },
             contrasena(u) { this.clave = { id: u.id, name: u.name }; this.$dispatch('open-modal', 'contrasena') },
+            eliminar(u) { this.borrar = { id: u.id, name: u.name, remisiones: u.remisiones }; this.$dispatch('open-modal', 'eliminar') },
         }">
-        <x-encabezado ceja="Administración" subtitulo="Personas que usan la aplicación. Un vendedor solo ve sus propias remisiones; el administrador ve todo.">
-            Equipo <em>y vendedores</em>
+        <x-encabezado ceja="Administración" :subtitulo="$verEliminados ? 'Personas que ya no usan la aplicación. Sus remisiones y pagos conservan su nombre; si alguien vuelve, restáuralo.' : 'Personas que usan la aplicación. Un vendedor solo ve sus propias remisiones; el administrador ve todo.'">
+            @if ($verEliminados)
+                Usuarios <em>eliminados</em>
+            @else
+                Equipo <em>y vendedores</em>
+            @endif
             <x-slot name="acciones">
-                <button type="button" class="btn pri" @click="nuevo()">+ Nuevo usuario</button>
+                @if ($verEliminados)
+                    <a class="btn" href="{{ route('equipo.index') }}">Volver al equipo</a>
+                @else
+                    <button type="button" class="btn pri" @click="nuevo()">+ Nuevo usuario</button>
+                @endif
             </x-slot>
         </x-encabezado>
 
+        <x-alerta-grande titulo="No se pudo eliminar" :errores="$errors->eliminar->all()" />
+
         <section class="card">
             <form method="GET" action="{{ route('equipo.index') }}" class="flex flex-wrap items-end gap-3 border-b px-[22px] py-[18px]" style="border-color: var(--line)" x-data="filtroEnVivo" role="search">
+                @if ($verEliminados)<input type="hidden" name="eliminados" value="1">@endif
                 <div class="field min-w-[240px] flex-1">
                     <label for="q">Buscar</label>
                     <input id="q" type="search" name="q" class="inp" value="{{ $busqueda }}" placeholder="Escribe un nombre, cédula, cargo o correo…" autocomplete="off">
@@ -49,7 +62,7 @@
                     </thead>
                     <tbody>
                         @forelse ($usuarios as $usuario)
-                            @php($datos = ['id' => $usuario->id, 'name' => $usuario->name, 'cedula' => $usuario->cedula, 'cargo' => $usuario->cargo, 'role' => $usuario->role->value, 'email' => $usuario->email, 'activo' => $usuario->activo])
+                            @php($datos = ['id' => $usuario->id, 'name' => $usuario->name, 'cedula' => $usuario->cedula, 'cargo' => $usuario->cargo, 'role' => $usuario->role->value, 'email' => $usuario->email, 'activo' => $usuario->activo, 'remisiones' => $usuario->remisiones_count])
                             <tr @style(['opacity: .6' => ! $usuario->activo])>
                                 <td class="principal">
                                     <span class="font-medium" style="color: var(--navy)">{{ $usuario->name }}</span>
@@ -70,15 +83,29 @@
                                 <td data-label="Última remisión">{{ $usuario->ultima_remision ? Formato::fecha(\Illuminate\Support\Carbon::parse($usuario->ultima_remision)) : '—' }}</td>
                                 <td class="text-right" data-label="Acciones">
                                     <div class="inline-flex flex-wrap justify-end gap-2">
-                                        <button type="button" class="btn sm" @click="editar(@js($datos))">Editar</button>
-                                        <button type="button" class="btn sm" @click="contrasena(@js($datos))">Cambiar contraseña</button>
+                                        @if ($verEliminados)
+                                            <form method="POST" action="{{ route('equipo.restaurar', $usuario) }}">
+                                                @csrf
+                                                <button type="submit" class="btn sm">Restaurar</button>
+                                            </form>
+                                        @else
+                                            <button type="button" class="btn sm" @click="editar(@js($datos))">Editar</button>
+                                            <button type="button" class="btn sm" @click="contrasena(@js($datos))">Cambiar contraseña</button>
+                                            @if ($usuario->id !== $yo)
+                                                <button type="button" class="btn sm" style="color: var(--bad); border-color: var(--bad)" @click="eliminar(@js($datos))">Eliminar</button>
+                                            @endif
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="6" class="empty">
-                                    {{ $busqueda !== '' ? 'No se encontraron usuarios con "'.$busqueda.'".' : 'Aún no hay usuarios registrados.' }}
+                                    @if ($busqueda !== '')
+                                        No se encontraron usuarios con "{{ $busqueda }}".
+                                    @else
+                                        {{ $verEliminados ? 'No hay usuarios eliminados.' : 'Aún no hay usuarios registrados.' }}
+                                    @endif
                                 </td>
                             </tr>
                         @endforelse
@@ -91,6 +118,35 @@
             @endif
             </div>
         </section>
+
+        @if (! $verEliminados && $eliminados > 0)
+            <p class="mt-4 text-[14px]">
+                <a href="{{ route('equipo.index', ['eliminados' => 1]) }}" class="underline" style="color: var(--navy)">Ver usuarios eliminados ({{ $eliminados }})</a>
+            </p>
+        @endif
+
+        {{-- Confirmar eliminación: el botón que queda enfocado es "No, cancelar". --}}
+        <x-modal name="eliminar" maxWidth="lg" focusable>
+            <form method="POST" :action="@js(url('/equipo')) + '/' + borrar.id">
+                @csrf
+                @method('DELETE')
+                <div class="md-hd">
+                    <div class="ey">Eliminar usuario</div>
+                    <h2>¿Seguro que quieres eliminar a <span x-text="borrar.name"></span>?</h2>
+                </div>
+                <div class="md-bd">
+                    <ul class="grid list-disc gap-2 pl-5 text-[15px]">
+                        <li>Ya <b>no podrá entrar</b> a la aplicación y se cierra su sesión en todos sus equipos.</li>
+                        <li x-show="borrar.remisiones > 0">Sus <b x-text="borrar.remisiones"></b> remisiones y sus pagos <b>no se borran</b>: siguen mostrando su nombre y cédula.</li>
+                        <li>Si fue un error, lo puedes traer de vuelta desde <b>"Usuarios eliminados"</b>, al final de esta página.</li>
+                    </ul>
+                </div>
+                <div class="md-ft">
+                    <button type="button" class="btn" @click="$dispatch('close-modal', 'eliminar')">No, cancelar</button>
+                    <button type="submit" class="btn peligro">Sí, eliminar</button>
+                </div>
+            </form>
+        </x-modal>
 
         {{-- Crear / editar usuario --}}
         <x-modal name="usuario" :show="$errors->usuario->any()" maxWidth="lg" focusable>

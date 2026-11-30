@@ -26,7 +26,7 @@ class AuditoriaController extends Controller
             'rango' => $rango,
             'usuarioId' => $request->integer('usuario') ?: null,
             'categoria' => $this->categoria($request),
-            'usuarios' => User::query()->orderBy('name')->get(['id', 'name']),
+            'usuarios' => User::withTrashed()->orderBy('name')->get(['id', 'name']),
             'registros' => $this->consulta($request, $rango)->paginate(50)->withQueryString(),
         ]);
     }

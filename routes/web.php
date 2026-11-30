@@ -53,6 +53,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/equipo', [EquipoController::class, 'store'])->name('equipo.store');
         Route::patch('/equipo/{usuario}', [EquipoController::class, 'update'])->whereNumber('usuario')->name('equipo.update');
         Route::put('/equipo/{usuario}/contrasena', [EquipoController::class, 'asignarContrasena'])->whereNumber('usuario')->name('equipo.contrasena');
+        Route::delete('/equipo/{usuario}', [EquipoController::class, 'destroy'])->whereNumber('usuario')->name('equipo.destroy');
+        Route::post('/equipo/{usuario}/restaurar', [EquipoController::class, 'restaurar'])->whereNumber('usuario')->withTrashed()->name('equipo.restaurar');
         Route::get('/auditoria', [AuditoriaController::class, 'index'])->name('auditoria.index');
         Route::get('/auditoria/exportar/excel', [AuditoriaController::class, 'exportarExcel'])->middleware(RegistrarDescarga::class)->name('auditoria.excel');
         Route::get('/reportes', [ReporteController::class, 'index'])->name('reportes.index');
