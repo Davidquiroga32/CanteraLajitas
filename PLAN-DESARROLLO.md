@@ -214,6 +214,7 @@ Otras reglas: abonos y anticipos se reciben solo en efectivo o transferencia.
 - Pruebas de features: permisos por rol, flujo completo de remisión, cartera, exportaciones. Workflow de GitHub Actions corriendo la suite en cada push.
 
 ### Fase 9 — Despliegue en VPS Contabo (dominio en Hostinger)
+> Hecho (30-nov-2026): en línea en https://cantera-lajitas.com (VPS Contabo 89.117.146.141, Ubuntu 24.04.5). Usuario deploy solo con llave (puertos 22 y 2222; la red del PC de desarrollo bloquea el 22), firewall y fail2ban, HTTPS de Let's Encrypt con renovación automática, copias diarias a las 2:30 a. m. a Backblaze (Object Lock 30 días) con restauración probada, chequeo de salud /up (base de datos y disco) para UptimeRobot. Guía en `deploy/COMO-ACTUALIZAR.md`.
 - Script `deploy/provision.sh` (una vez): Ubuntu, Nginx, PHP 8.5-FPM y extensiones, MySQL 8, Composer, Node, usuario de despliegue, firewall (UFW), Certbot.
 - Script `deploy/deploy.sh` (cada versión): `git pull`, `composer install --no-dev`, `npm ci && npm run build`, `migrate --force`, cachés, reinicio de PHP-FPM, modo mantenimiento durante el proceso.
 - Plantilla de sitio Nginx y `.env.production.example`.

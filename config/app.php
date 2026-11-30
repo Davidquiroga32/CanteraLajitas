@@ -118,6 +118,18 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Espacio libre mínimo en disco
+    |--------------------------------------------------------------------------
+    |
+    | Fracción del disco que debe quedar libre. Por debajo, el chequeo de salud
+    | (/up) responde con error y el monitoreo avisa por correo.
+    |
+    */
+
+    'disco_libre_minimo' => (float) env('DISCO_LIBRE_MINIMO', 0.10),
+
     'maintenance' => [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
