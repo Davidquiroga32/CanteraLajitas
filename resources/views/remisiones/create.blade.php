@@ -11,6 +11,7 @@
             'nombre' => $m->nombre,
             'precio_m3' => $m->precio_m3,
             'stock_m3' => (float) $m->stock_m3,
+            'unidad' => $m->simbolo(),
             'color' => $m->color,
         ])->values(),
         'comprador' => $comprador ? [
@@ -35,6 +36,7 @@
             'deuda' => 0,
             'anticipo' => 0,
         ] : null),
+        'donaciones' => ['tope' => $donaciones->tope, 'donado' => $donaciones->donado],
         'lineas' => collect(old('lineas', []))->map(fn ($l) => ['material_id' => (string) ($l['material_id'] ?? ''), 'cantidad_m3' => (string) ($l['cantidad_m3'] ?? '')])->values(),
         'valores' => [
             'conductor' => old('conductor', ''),
@@ -175,7 +177,7 @@
                                         </select>
                                     </div>
                                     <div class="field">
-                                        <label :for="'cant-' + i">Cantidad m³</label>
+                                        <label :for="'cant-' + i" x-text="'Cantidad ' + (material(linea.material_id)?.unidad ?? 'm³')">Cantidad m³</label>
                                         <input :id="'cant-' + i" :name="'lineas[' + i + '][cantidad_m3]'" class="inp mono" :class="(falta('cantidad-' + i) || excedeStock(linea)) && 'con-error'" type="number" min="0" step="0.5" inputmode="decimal" x-model="linea.cantidad_m3" @input="quitarFaltante('cantidad-' + i)">
                                     </div>
                                     <button type="button" class="quitar" @click="quitarLinea(i)" :aria-label="'Quitar línea ' + (i + 1)" x-show="lineas.length > 1">
@@ -185,8 +187,8 @@
                                         <span>
                                             <template x-if="material(linea.material_id)">
                                                 <span>
-                                                    <span x-text="dinero(precio(linea)) + ' / m³'"></span> ·
-                                                    <span :style="excedeStock(linea) ? 'color: var(--bad); font-weight: 600' : ''" x-text="'Patio: ' + m3(material(linea.material_id).stock_m3) + ' m³'"></span>
+                                                    <span x-text="dinero(precio(linea)) + ' / ' + material(linea.material_id).unidad"></span> ·
+                                                    <span :style="excedeStock(linea) ? 'color: var(--bad); font-weight: 600' : ''" x-text="'Patio: ' + m3(material(linea.material_id).stock_m3) + ' ' + material(linea.material_id).unidad"></span>
                                                 </span>
                                             </template>
                                         </span>
@@ -268,6 +270,17 @@
                             </div>
                             <div class="aviso mt-3 text-[14px]" x-show="forma_pago === 'donacion'" x-cloak>
                                 Las donaciones se registran pero <b>no suman como venta</b> en los reportes.
+                            </div>
+                            <div class="alerta-grande mt-3" role="alert" x-show="forma_pago === 'donacion' && avisoTopeDonaciones" x-cloak>
+                                <h3 x-text="avisoTopeDonaciones === 'superado' ? 'Ya se superó el tope mensual de donaciones' : 'Con esta donación se supera el tope mensual'"></h3>
+                                @if ($usuario->isAdmin())
+                                    <p class="text-base">
+                                        Tope del mes: <b>{{ Formato::dinero($donaciones->tope) }}</b>. Donado hasta ahora: <b>{{ Formato::dinero($donaciones->donado) }}</b><span x-show="total > 0">; con esta remisión quedaría en <b x-text="dinero(donaciones.donado + total)"></b></span>.
+                                        Puedes emitirla, pero avísale al dueño.
+                                    </p>
+                                @else
+                                    <p class="text-base">Puedes emitirla, pero avísale al administrador.</p>
+                                @endif
                             </div>
 
                             <div class="field mt-4">

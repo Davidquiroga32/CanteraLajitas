@@ -103,7 +103,7 @@ class FiltroRemisiones
     }
 
     /**
-     * Totales del filtro: remisiones emitidas, m³ despachados y valor vendido (sin donaciones).
+     * Totales del filtro: remisiones emitidas, m³ despachados (sin los materiales por m²) y valor vendido (sin donaciones).
      *
      * @return array{remisiones: int, m3: float, valor: int}
      */
@@ -113,7 +113,7 @@ class FiltroRemisiones
 
         return [
             'remisiones' => (clone $emitidas)->count(),
-            'm3' => (float) RemisionLinea::query()->whereIn('remision_id', (clone $emitidas)->select('id'))->sum('cantidad_m3'),
+            'm3' => (float) RemisionLinea::query()->enMetrosCubicos()->whereIn('remision_id', (clone $emitidas)->select('id'))->sum('cantidad_m3'),
             'valor' => (int) (clone $emitidas)->where('forma_pago', '!=', FormaPago::Donacion)->sum('total'),
         ];
     }

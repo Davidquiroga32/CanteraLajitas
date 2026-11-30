@@ -39,15 +39,15 @@
 
     <h3>Por material (sin donaciones)</h3>
     <table class="datos">
-        <thead><tr><th>Material</th><th class="der">m³</th><th class="der">Valor</th><th class="der">%</th></tr></thead>
+        <thead><tr><th>Material</th><th class="der">Cantidad</th><th class="der">Valor</th><th class="der">%</th></tr></thead>
         <tbody>
             @forelse ($reporte['materiales'] as $fila)
-                <tr><td>{{ $fila['material']->nombre }}</td><td class="der">{{ Formato::m3($fila['m3']) }}</td><td class="der">{{ Formato::dinero($fila['valor']) }}</td><td class="der">{{ Formato::numero($fila['porcentaje'], 1) }}%</td></tr>
+                <tr><td>{{ $fila['material']->nombre }}</td><td class="der">{{ Formato::m3($fila['m3']) }} {{ $fila['material']->simbolo() }}</td><td class="der">{{ Formato::dinero($fila['valor']) }}</td><td class="der">{{ Formato::numero($fila['porcentaje'], 1) }}%</td></tr>
             @empty
                 <tr><td colspan="4" class="centro">Sin ventas en el periodo.</td></tr>
             @endforelse
         </tbody>
-        <tfoot><tr><td>TOTAL</td><td class="der">{{ Formato::m3($reporte['materiales']->sum('m3')) }}</td><td class="der">{{ Formato::dinero($reporte['materiales']->sum('valor')) }}</td><td></td></tr></tfoot>
+        <tfoot><tr><td>TOTAL</td><td class="der"></td><td class="der">{{ Formato::dinero($reporte['materiales']->sum('valor')) }}</td><td></td></tr></tfoot>
     </table>
     @if ($reporte['retenciones'] > 0)
         <p>Valores por material antes de retenciones. Retenciones descontadas: {{ Formato::dinero($reporte['retenciones']) }}.</p>

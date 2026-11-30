@@ -136,7 +136,7 @@
                             <x-tag-pago :forma="$remision->forma_pago" class="ml-1" />
                             <div class="muted text-[12.5px]">
                                 {{ Formato::fecha($remision->emitida_en) }} ·
-                                {{ $remision->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' m³')->implode(', ') }}
+                                {{ $remision->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' '.$l->material->simbolo())->implode(', ') }}
                             </div>
                         </div>
                         <b class="mono whitespace-nowrap text-[13px]">{{ Formato::dinero($remision->total) }}</b>

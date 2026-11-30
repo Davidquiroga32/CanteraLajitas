@@ -38,6 +38,12 @@
 
         <x-alerta-grande titulo="No se pudo eliminar" :errores="$errors->eliminar->all()" />
 
+        @if (session('contrasena_cambiada'))
+            <x-exito-grande class="mb-5" titulo="Contraseña cambiada con éxito">
+                {{ session('contrasena_cambiada') }} ya puede entrar con la contraseña nueva. Dísela en persona; sus sesiones abiertas se cerraron.
+            </x-exito-grande>
+        @endif
+
         <section class="card">
             <form method="GET" action="{{ route('equipo.index') }}" class="flex flex-wrap items-end gap-3 border-b px-[22px] py-[18px]" style="border-color: var(--line)" x-data="filtroEnVivo" role="search">
                 @if ($verEliminados)<input type="hidden" name="eliminados" value="1">@endif

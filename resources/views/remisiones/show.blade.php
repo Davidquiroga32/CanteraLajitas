@@ -71,7 +71,7 @@
                 <div class="md-bd">
                     <x-alerta-grande titulo="Revisa esto" :errores="$errors->anular->all()" />
                     <p class="text-[14px]">
-                        Se devolverán <b>{{ Formato::m3($remision->totalM3()) }} m³</b> al stock del patio
+                        Se devolverán <b>{{ $remision->lineas->map(fn ($l) => Formato::m3($l->cantidad_m3).' '.$l->material->simbolo().' de '.$l->material->nombre)->implode(', ') }}</b> al stock del patio
                         @if (in_array($remision->forma_pago, [\App\Enums\FormaPago::Credito, \App\Enums\FormaPago::Anticipo], true))
                             y se reversará su efecto en la cartera de <b>{{ $remision->comprador->nombre }}</b>
                         @endif.

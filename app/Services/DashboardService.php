@@ -4,12 +4,14 @@ namespace App\Services;
 
 use App\Enums\CuentaCartera;
 use App\Enums\FormaPago;
+use App\Enums\UnidadMedida;
 use App\Models\Comprador;
 use App\Models\Material;
 use App\Models\MovimientoCartera;
 use App\Models\Remision;
 use App\Models\RemisionLinea;
 use App\Models\User;
+use App\Support\TopeDonaciones;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
@@ -54,7 +56,7 @@ class DashboardService
             'mes' => [
                 'valor' => $valorMes,
                 'remisiones' => $remisionesMes,
-                'm3' => (float) $materiales->sum('m3'),
+                'm3' => (float) $materiales->filter(fn (array $fila): bool => $fila['material']->unidad === UnidadMedida::MetroCubico)->sum('m3'),
                 'ticket' => $remisionesMes ? intdiv($valorMes, $remisionesMes) : 0,
                 'variacion' => $valorMesAnterior ? round(($valorMes - $valorMesAnterior) / $valorMesAnterior * 100, 1) : null,
                 'inicio' => $inicioMes,
@@ -172,6 +174,7 @@ class DashboardService
             'deudores' => $deudaPorComprador->count(),
             'anticipos' => (int) MovimientoCartera::query()->where('cuenta', CuentaCartera::Anticipo)->sum('valor'),
             'stock_bajo' => Material::query()->activos()->whereColumn('stock_m3', '<', 'stock_minimo_m3')->orderBy('stock_m3')->get(),
+            'donaciones' => TopeDonaciones::delMes(),
         ];
     }
 }

@@ -214,7 +214,7 @@ class RemisionService
             if (! $material->activo || $disponible <= 0) {
                 $errores['lineas'][] = $material->nombre.' no tiene existencias en patio. Pida al administrador que actualice el stock.';
             } elseif ($pedido > $disponible) {
-                $errores['lineas'][] = 'Solo quedan '.number_format($disponible, 2, ',', '.').' m³ de '.$material->nombre.' y la remisión pide '.number_format($pedido, 2, ',', '.').' m³.';
+                $errores['lineas'][] = 'Solo quedan '.number_format($disponible, 2, ',', '.').' '.$material->simbolo().' de '.$material->nombre.' y la remisión pide '.number_format($pedido, 2, ',', '.').' '.$material->simbolo().'.';
             }
         }
 

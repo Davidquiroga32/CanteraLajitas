@@ -23,10 +23,10 @@
 
     <h3>Material comprado (sin donaciones)</h3>
     <table class="datos">
-        <thead><tr><th>Material</th><th class="der">m³</th><th class="der">Valor</th></tr></thead>
+        <thead><tr><th>Material</th><th class="der">Cantidad</th><th class="der">Valor</th></tr></thead>
         <tbody>
             @forelse ($reporte['materiales'] as $fila)
-                <tr><td>{{ $fila['material']->nombre }}</td><td class="der">{{ Formato::m3($fila['m3']) }}</td><td class="der">{{ Formato::dinero($fila['valor']) }}</td></tr>
+                <tr><td>{{ $fila['material']->nombre }}</td><td class="der">{{ Formato::m3($fila['m3']) }} {{ $fila['material']->simbolo() }}</td><td class="der">{{ Formato::dinero($fila['valor']) }}</td></tr>
             @empty
                 <tr><td colspan="3" class="centro">No compró en este periodo.</td></tr>
             @endforelse
@@ -41,7 +41,7 @@
                 <tr>
                     <td>{{ $r->numeroFormateado() }}</td>
                     <td>{{ $r->emitida_en->format('d/m/Y H:i') }}</td>
-                    <td>{{ $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' m³')->implode(', ') }}</td>
+                    <td>{{ $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' '.$l->material->simbolo())->implode(', ') }}</td>
                     <td>{{ $r->placa }}</td>
                     <td>{{ $r->forma_pago->label() }}</td>
                     <td class="der">{{ Formato::dinero($r->total) }}</td>

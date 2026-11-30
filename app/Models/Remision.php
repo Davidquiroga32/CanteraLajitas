@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EstadoRemision;
 use App\Enums\FormaPago;
+use App\Enums\UnidadMedida;
 use Database\Factories\RemisionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -107,11 +108,13 @@ class Remision extends Model
     }
 
     /**
-     * Total de metros cúbicos despachados en la remisión.
+     * Total de metros cúbicos despachados en la remisión (sin los materiales por m²).
      */
     public function totalM3(): float
     {
-        return (float) $this->lineas->sum('cantidad_m3');
+        return (float) $this->lineas
+            ->filter(fn (RemisionLinea $linea): bool => $linea->material->unidad === UnidadMedida::MetroCubico)
+            ->sum('cantidad_m3');
     }
 
     /**

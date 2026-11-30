@@ -25,6 +25,17 @@
         </x-slot>
     </x-encabezado>
 
+    @if ($esAdmin && $resumen['admin']['donaciones']->superado())
+        @php($donaciones = $resumen['admin']['donaciones'])
+        <a href="{{ route('donaciones.index') }}" class="alerta-grande mb-[22px] block" role="alert">
+            <h3>Se superó el tope de donaciones de {{ $nombreMes }}</h3>
+            <p class="text-base">
+                Van <b>{{ Formato::dinero($donaciones->donado) }}</b> donados y el tope es <b>{{ Formato::dinero($donaciones->tope) }}</b>.
+                Avísale al dueño. <span class="underline">Ver donaciones</span>
+            </p>
+        </a>
+    @endif
+
     <div class="g g4 mb-[22px]">
         <x-kpi etiqueta="Ventas de hoy" :valor="Formato::dinero($resumen['hoy']['valor'])" color="var(--navy)">
             {{ $resumen['hoy']['remisiones'] }} remisión(es) emitidas
@@ -63,7 +74,7 @@
                     @forelse ($admin['stock_bajo'] as $material)
                         <div class="flex justify-between border-b py-1.5 text-sm last:border-0" style="border-color: var(--line)">
                             <span><i class="sw" style="--c: {{ $material->color }}"></i>{{ $material->nombre }}</span>
-                            <span class="num" style="color: var(--bad)">{{ Formato::m3($material->stock_m3) }} m³ <span class="muted">/ mín. {{ Formato::m3($material->stock_minimo_m3) }}</span></span>
+                            <span class="num" style="color: var(--bad)">{{ Formato::m3($material->stock_m3) }} {{ $material->simbolo() }} <span class="muted">/ mín. {{ Formato::m3($material->stock_minimo_m3) }}</span></span>
                         </div>
                     @empty
                         <p class="text-sm" style="color: var(--ok)">Todos los materiales están por encima del mínimo.</p>
@@ -96,7 +107,7 @@
                     <div class="hb" style="--c: {{ $fila['material']->color }}">
                         <span><i class="sw"></i>{{ $fila['material']->nombre }}</span>
                         <div class="t"><i style="width: {{ $fila['m3'] / $maxM3 * 100 }}%"></i></div>
-                        <span class="num">{{ Formato::m3($fila['m3']) }} m³</span>
+                        <span class="num">{{ Formato::m3($fila['m3']) }} {{ $fila['material']->simbolo() }}</span>
                     </div>
                 @empty
                     <div class="empty">Sin ventas en el mes</div>

@@ -4,6 +4,7 @@ use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\CarteraController;
 use App\Http\Controllers\CompradorController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DonacionController;
 use App\Http\Controllers\EquipoController;
 use App\Http\Controllers\MaterialController;
 use App\Http\Controllers\ProfileController;
@@ -49,6 +50,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/cartera/{comprador}/anticipo', [CarteraController::class, 'anticipo'])->whereNumber('comprador')->name('cartera.anticipo');
         Route::get('/cartera/{comprador}/estado-cuenta/excel', [CarteraController::class, 'estadoCuentaExcel'])->whereNumber('comprador')->middleware(RegistrarDescarga::class)->name('cartera.estado-excel');
         Route::get('/cartera/{comprador}/estado-cuenta/pdf', [CarteraController::class, 'estadoCuentaPdf'])->whereNumber('comprador')->middleware(RegistrarDescarga::class)->name('cartera.estado-pdf');
+        Route::get('/donaciones', [DonacionController::class, 'index'])->name('donaciones.index');
+        Route::put('/donaciones/tope', [DonacionController::class, 'actualizarTope'])->name('donaciones.tope');
         Route::get('/equipo', [EquipoController::class, 'index'])->name('equipo.index');
         Route::post('/equipo', [EquipoController::class, 'store'])->name('equipo.store');
         Route::patch('/equipo/{usuario}', [EquipoController::class, 'update'])->whereNumber('usuario')->name('equipo.update');

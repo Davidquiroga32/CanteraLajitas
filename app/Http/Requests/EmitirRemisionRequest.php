@@ -121,7 +121,7 @@ class EmitirRemisionRequest extends FormRequest
             'lineas.*.material_id.required' => 'Elige el material de la línea :position.',
             'lineas.*.material_id.distinct' => 'El material de la línea :position está repetido. Suma las cantidades en una sola línea.',
             'lineas.*.material_id.exists' => 'El material de la línea :position no está disponible.',
-            'lineas.*.cantidad_m3.required' => 'Falta la cantidad (m³) de la línea :position.',
+            'lineas.*.cantidad_m3.required' => 'Falta la cantidad de la línea :position.',
             'lineas.*.cantidad_m3.gt' => 'La cantidad de la línea :position debe ser mayor que cero.',
             'lineas.*.cantidad_m3.numeric' => 'La cantidad de la línea :position debe ser un número.',
             'lineas.*.cantidad_m3.max' => 'La cantidad de la línea :position es demasiado grande.',

@@ -12,6 +12,7 @@ use App\Services\RemisionService;
 use App\Support\ExcelExport;
 use App\Support\FiltroRemisiones;
 use App\Support\Formato;
+use App\Support\TopeDonaciones;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -74,7 +75,7 @@ class RemisionController extends Controller
                 $r->emitida_en->format('d/m/Y H:i'),
                 $r->comprador->nombre,
                 $r->comprador->documentoCompleto(),
-                $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' m³')->implode(', '),
+                $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' '.$l->material->simbolo())->implode(', '),
                 $r->totalM3(),
                 $r->vendedor->name,
                 $r->forma_pago->label(),
@@ -132,6 +133,7 @@ class RemisionController extends Controller
             'comprador' => $comprador,
             'siguienteNumero' => app(RemisionService::class)->siguienteNumero(),
             'maquinas' => Remision::query()->select('maquina')->distinct()->orderBy('maquina')->limit(15)->pluck('maquina'),
+            'donaciones' => TopeDonaciones::delMes(),
         ]);
     }
 

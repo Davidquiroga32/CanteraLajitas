@@ -1,12 +1,12 @@
 @use('App\Support\Formato')
 @php
     $esAdmin = auth()->user()->can('admin');
-    $vacio = ['id' => null, 'nombre' => '', 'precio_m3' => '', 'stock_minimo_m3' => '', 'color' => '#955515', 'activo' => true];
+    $vacio = ['id' => null, 'nombre' => '', 'unidad' => 'm3', 'precio_m3' => '', 'stock_minimo_m3' => '', 'color' => '#955515', 'activo' => true];
     $editandoId = old('_editando');
     $formulario = $errors->material->any()
-        ? ['id' => $editandoId ? (int) $editandoId : null, 'nombre' => old('nombre'), 'precio_m3' => old('precio_m3'), 'stock_m3' => old('stock_m3'), 'stock_minimo_m3' => old('stock_minimo_m3'), 'color' => old('color', '#955515'), 'activo' => (bool) old('activo', true)]
+        ? ['id' => $editandoId ? (int) $editandoId : null, 'nombre' => old('nombre'), 'unidad' => old('unidad', 'm3'), 'precio_m3' => old('precio_m3'), 'stock_m3' => old('stock_m3'), 'stock_minimo_m3' => old('stock_minimo_m3'), 'color' => old('color', '#955515'), 'activo' => (bool) old('activo', true)]
         : $vacio;
-    $ajuste = ['id' => old('_material') ? (int) old('_material') : null, 'nombre' => old('_nombre', ''), 'tipo' => old('tipo', 'entrada'), 'cantidad_m3' => old('cantidad_m3', ''), 'nota' => old('nota', '')];
+    $ajuste = ['id' => old('_material') ? (int) old('_material') : null, 'nombre' => old('_nombre', ''), 'unidad' => old('_unidad', 'm3'), 'tipo' => old('tipo', 'entrada'), 'cantidad_m3' => old('cantidad_m3', ''), 'nota' => old('nota', '')];
 @endphp
 
 <x-app-layout>
@@ -17,10 +17,10 @@
             ajuste: @js($ajuste),
             nuevo() { this.form = @js($vacio); this.$dispatch('open-modal', 'material') },
             editar(m) { this.form = { ...m }; this.$dispatch('open-modal', 'material') },
-            stock(m) { this.ajuste = { id: m.id, nombre: m.nombre, tipo: 'entrada', cantidad_m3: '', nota: '' }; this.$dispatch('open-modal', 'stock') },
+            stock(m) { this.ajuste = { id: m.id, nombre: m.nombre, unidad: m.unidad, tipo: 'entrada', cantidad_m3: '', nota: '' }; this.$dispatch('open-modal', 'stock') },
         }">
         <x-encabezado ceja="Inventario"
-                      :subtitulo="'Precio por metro cúbico y existencias en patio.'.($esAdmin ? ' Un cambio de precio se aplica a las remisiones nuevas; las ya emitidas conservan su precio.' : ' Los productos sin existencias no se pueden vender.')">
+                      :subtitulo="'Precio por metro (cúbico o cuadrado) y existencias en patio.'.($esAdmin ? ' Un cambio de precio se aplica a las remisiones nuevas; las ya emitidas conservan su precio.' : ' Los productos sin existencias no se pueden vender.')">
             Materiales <em>y productos</em>
             @if ($esAdmin)
                 <x-slot name="acciones">
@@ -36,7 +36,7 @@
                     $minimo = max(1, (float) $material->stock_minimo_m3);
                     $porcentaje = min(100, $stock / ($minimo * 2) * 100);
                     $estado = $stock <= 0 ? 'agotado' : ($material->stockBajo() ? 'bajo' : '');
-                    $datos = ['id' => $material->id, 'nombre' => $material->nombre, 'precio_m3' => $material->precio_m3, 'stock_minimo_m3' => (float) $material->stock_minimo_m3, 'color' => $material->color, 'activo' => $material->activo];
+                    $datos = ['id' => $material->id, 'nombre' => $material->nombre, 'unidad' => $material->unidad->value, 'simbolo' => $material->simbolo(), 'precio_m3' => $material->precio_m3, 'stock_minimo_m3' => (float) $material->stock_minimo_m3, 'color' => $material->color, 'activo' => $material->activo];
                 @endphp
                 <article @class(['mc', 'inactivo' => ! $material->activo])>
                     <div class="img" style="--c: {{ $material->color }}">
@@ -50,11 +50,11 @@
                     </div>
                     <div class="bd">
                         <h3>{{ $material->nombre }}</h3>
-                        <div class="pr">{{ Formato::dinero($material->precio_m3) }} <small>/ m³</small></div>
-                        <div class="bar" title="Mínimo: {{ Formato::m3($material->stock_minimo_m3) }} m³"><i @class([$estado]) style="width: {{ $porcentaje }}%"></i></div>
+                        <div class="pr">{{ Formato::dinero($material->precio_m3) }} <small>/ {{ $material->simbolo() }}</small></div>
+                        <div class="bar" title="Mínimo: {{ Formato::m3($material->stock_minimo_m3) }} {{ $material->simbolo() }}"><i @class([$estado]) style="width: {{ $porcentaje }}%"></i></div>
                         <div class="mt">
-                            <span>Patio: <b @style(['color: var(--bad)' => $estado !== ''])>{{ Formato::m3($stock) }} m³</b></span>
-                            <span>{{ Formato::m3($vendidoMes[$material->id] ?? 0) }} m³ vendidos/mes</span>
+                            <span>Patio: <b @style(['color: var(--bad)' => $estado !== ''])>{{ Formato::m3($stock) }} {{ $material->simbolo() }}</b></span>
+                            <span>{{ Formato::m3($vendidoMes[$material->id] ?? 0) }} {{ $material->simbolo() }} vendidos/mes</span>
                         </div>
                         @if ($esAdmin)
                             <div class="acc">
@@ -86,19 +86,27 @@
                             <label for="m-nombre">Nombre del producto</label>
                             <input id="m-nombre" name="nombre" class="inp" x-model="form.nombre" required maxlength="100" placeholder="Ej. Recebo morado">
                         </div>
+                        <div class="field">
+                            <span class="lbl">Se vende por</span>
+                            <div class="seg">
+                                @foreach (\App\Enums\UnidadMedida::cases() as $unidad)
+                                    <label><input type="radio" name="unidad" value="{{ $unidad->value }}" x-model="form.unidad"> {{ $unidad->nombre() }} ({{ $unidad->simbolo() }})</label>
+                                @endforeach
+                            </div>
+                        </div>
                         <div class="f2">
                             <div class="field">
-                                <label for="m-precio">Precio por m³ (pesos)</label>
+                                <label for="m-precio" x-text="'Precio por ' + (form.unidad === 'm2' ? 'm²' : 'm³') + ' (pesos)'">Precio por m³ (pesos)</label>
                                 <input id="m-precio" name="precio_m3" class="inp mono" x-model="form.precio_m3" inputmode="numeric" required placeholder="70000">
                             </div>
                             <div class="field">
-                                <label for="m-minimo">Stock mínimo (m³)</label>
+                                <label for="m-minimo" x-text="'Stock mínimo (' + (form.unidad === 'm2' ? 'm²' : 'm³') + ')'">Stock mínimo (m³)</label>
                                 <input id="m-minimo" name="stock_minimo_m3" class="inp mono" type="number" min="0" step="0.01" x-model="form.stock_minimo_m3" required>
                             </div>
                         </div>
                         <div class="f2">
                             <div class="field" x-show="! form.id">
-                                <label for="m-stock">Stock inicial en patio (m³)</label>
+                                <label for="m-stock" x-text="'Stock inicial en patio (' + (form.unidad === 'm2' ? 'm²' : 'm³') + ')'">Stock inicial en patio (m³)</label>
                                 <input id="m-stock" name="stock_m3" class="inp mono" type="number" min="0" step="0.01" x-model="form.stock_m3" :disabled="!! form.id" :required="! form.id">
                             </div>
                             <div class="field">
@@ -125,6 +133,7 @@
                     @csrf
                     <input type="hidden" name="_material" :value="ajuste.id">
                     <input type="hidden" name="_nombre" :value="ajuste.nombre">
+                    <input type="hidden" name="_unidad" :value="ajuste.unidad">
                     <div class="md-hd">
                         <div class="ey" x-text="ajuste.nombre"></div>
                         <h2>Ajustar stock en patio</h2>
@@ -139,7 +148,7 @@
                             </div>
                         </div>
                         <div class="field">
-                            <label for="s-cantidad" x-text="ajuste.tipo === 'entrada' ? 'Metros cúbicos que entran' : 'Metros cúbicos que hay en patio'"></label>
+                            <label for="s-cantidad" x-text="(ajuste.unidad === 'm2' ? 'Metros cuadrados' : 'Metros cúbicos') + (ajuste.tipo === 'entrada' ? ' que entran' : ' que hay en patio')"></label>
                             <input id="s-cantidad" name="cantidad_m3" class="inp mono" type="number" min="0" step="0.01" x-model="ajuste.cantidad_m3" required>
                         </div>
                         <div class="field">

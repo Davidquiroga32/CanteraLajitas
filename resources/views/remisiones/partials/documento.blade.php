@@ -64,7 +64,7 @@
         <thead>
             <tr>
                 <th style="text-align: left">TIPO DE MATERIAL</th>
-                <th>CANTIDAD M³</th>
+                <th>CANTIDAD</th>
                 <th>VR/UNIT</th>
                 <th>VR/TOTAL</th>
             </tr>
@@ -73,7 +73,7 @@
             @foreach ($remision->lineas as $linea)
                 <tr>
                     <td style="text-align: left">{{ $linea->material->nombre }}</td>
-                    <td>{{ Formato::m3($linea->cantidad_m3) }}</td>
+                    <td>{{ Formato::m3($linea->cantidad_m3) }} {{ $linea->material->simbolo() }}</td>
                     <td>{{ Formato::dinero($linea->precio_m3) }}</td>
                     <td>{{ Formato::dinero($linea->subtotal) }}</td>
                 </tr>

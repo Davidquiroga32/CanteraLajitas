@@ -35,7 +35,7 @@
                     <td>{{ $r->numeroFormateado() }}{{ $r->estaAnulada() ? ' (ANULADA)' : '' }}</td>
                     <td>{{ $r->emitida_en->format('d/m/Y H:i') }}</td>
                     <td>{{ $r->comprador->nombre }}</td>
-                    <td>{{ $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' m³')->implode(', ') }}</td>
+                    <td>{{ $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' '.$l->material->simbolo())->implode(', ') }}</td>
                     <td>{{ $r->vendedor->name }}</td>
                     <td>{{ $r->forma_pago->label() }}</td>
                     <td class="der">{{ Formato::dinero($r->total) }}</td>

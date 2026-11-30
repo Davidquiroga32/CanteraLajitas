@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\UnidadMedida;
 use App\Models\Material;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -30,6 +31,7 @@ class GuardarMaterialRequest extends FormRequest
 
         return [
             'nombre' => ['required', 'string', 'max:100', Rule::unique('materiales', 'nombre')->ignore($material)],
+            'unidad' => ['sometimes', 'required', Rule::enum(UnidadMedida::class)],
             'precio_m3' => ['required', 'integer', 'min:1', 'max:100000000'],
             'stock_minimo_m3' => ['required', 'numeric', 'min:0', 'max:1000000'],
             'color' => ['required', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
@@ -52,6 +54,7 @@ class GuardarMaterialRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'unidad' => 'la unidad de venta',
             'stock_minimo_m3' => 'el stock mínimo',
             'stock_m3' => 'el stock inicial',
             'color' => 'el color',

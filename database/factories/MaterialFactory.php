@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\UnidadMedida;
 use App\Models\Material;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -25,5 +26,13 @@ class MaterialFactory extends Factory
             'color' => fake()->hexColor(),
             'activo' => true,
         ];
+    }
+
+    /**
+     * Material que se vende por metro cuadrado (como la piedra rajón).
+     */
+    public function porMetroCuadrado(): static
+    {
+        return $this->state(fn (array $attributes) => ['unidad' => UnidadMedida::MetroCuadrado]);
     }
 }

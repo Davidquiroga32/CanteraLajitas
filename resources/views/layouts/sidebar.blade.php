@@ -5,6 +5,7 @@
         ['compradores.index', 'compradores.*', 'Compradores', 'usuarios', false],
         ['materiales.index', 'materiales.*', 'Materiales', 'capas', false],
         ['cartera.index', 'cartera.*', 'Cartera', 'cartera', true],
+        ['donaciones.index', 'donaciones.*', 'Donaciones', 'regalo', true],
         ['equipo.index', 'equipo.*', 'Equipo y vendedores', 'carnet', true],
         ['reportes.index', 'reportes.*', 'Reportes', 'grafico', true],
         ['auditoria.index', 'auditoria.*', 'Auditoría', 'escudo', true],

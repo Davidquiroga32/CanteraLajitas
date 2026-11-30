@@ -153,7 +153,7 @@
             <x-kpi etiqueta="Remisiones" :valor="Formato::numero($totales['remisiones'])" color="var(--navy)">{{ $filtro->descripcion() }}</x-kpi>
             <x-kpi etiqueta="Material despachado" color="var(--brown)">
                 <x-slot name="valor">{{ Formato::m3($totales['m3']) }} <small>m³</small></x-slot>
-                Incluye donaciones
+                Incluye donaciones · solo materiales por m³
             </x-kpi>
             <x-kpi etiqueta="Valor vendido" :valor="Formato::dinero($totales['valor'])" color="var(--orange)">Sin donaciones ni anuladas</x-kpi>
         </div>
@@ -185,7 +185,7 @@
                                 <td data-label="Materiales">
                                     <span class="inline-flex flex-wrap justify-end gap-1 md:justify-start">
                                         @foreach ($remision->lineas as $linea)
-                                            <span class="tag g">{{ $linea->material->nombre }} · {{ Formato::m3($linea->cantidad_m3) }} m³</span>
+                                            <span class="tag g">{{ $linea->material->nombre }} · {{ Formato::m3($linea->cantidad_m3) }} {{ $linea->material->simbolo() }}</span>
                                         @endforeach
                                     </span>
                                 </td>

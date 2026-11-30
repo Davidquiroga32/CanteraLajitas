@@ -146,6 +146,8 @@ class EquipoControllerTest extends TestCase
             'password_confirmation' => 'nueva-clave-99',
         ])->assertRedirect(route('equipo.index'));
 
+        $this->get(route('equipo.index'))->assertSee('Contraseña cambiada con éxito');
+
         $this->assertTrue(Hash::check('nueva-clave-99', $vendedor->fresh()->password));
         $this->assertDatabaseHas('auditoria', ['accion' => 'usuario.contrasena', 'auditable_id' => $vendedor->id]);
 

@@ -1214,6 +1214,30 @@
         border: 1px solid #f0d2a8;
     }
 
+    .exito-grande {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        border: 2px solid var(--ok);
+        background: var(--okl);
+        border-radius: 12px;
+        padding: 18px 22px;
+        color: #24361f;
+    }
+
+    .exito-grande svg {
+        flex: none;
+        width: 30px;
+        height: 30px;
+        color: var(--ok);
+    }
+
+    .exito-grande h3 {
+        font: 600 1.3rem/1.2 var(--serif);
+        color: var(--ok);
+        margin-bottom: 4px;
+    }
+
     /* ---------- gráfico ---------- */
     .chart {
         position: relative;

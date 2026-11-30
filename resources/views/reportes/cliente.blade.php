@@ -88,13 +88,13 @@
                 <div class="tw">
                     <table class="t t-movil">
                         <thead>
-                            <tr><th>Material</th><th class="num">m³</th><th class="num">Valor</th></tr>
+                            <tr><th>Material</th><th class="num">Cantidad</th><th class="num">Valor</th></tr>
                         </thead>
                         <tbody>
                             @forelse ($reporte['materiales'] as $fila)
                                 <tr>
                                     <td class="principal"><i class="sw" style="--c: {{ $fila['material']->color }}"></i>{{ $fila['material']->nombre }}</td>
-                                    <td class="num" data-label="m³">{{ Formato::m3($fila['m3']) }}</td>
+                                    <td class="num" data-label="Cantidad">{{ Formato::m3($fila['m3']) }} {{ $fila['material']->simbolo() }}</td>
                                     <td class="num" data-label="Valor"><b>{{ Formato::dinero($fila['valor']) }}</b></td>
                                 </tr>
                             @empty
@@ -121,7 +121,7 @@
                                     <td data-label="Materiales">
                                         <span class="inline-flex flex-wrap justify-end gap-1 md:justify-start">
                                             @foreach ($remision->lineas as $linea)
-                                                <span class="tag g">{{ $linea->material->nombre }} · {{ Formato::m3($linea->cantidad_m3) }} m³</span>
+                                                <span class="tag g">{{ $linea->material->nombre }} · {{ Formato::m3($linea->cantidad_m3) }} {{ $linea->material->simbolo() }}</span>
                                             @endforeach
                                         </span>
                                     </td>

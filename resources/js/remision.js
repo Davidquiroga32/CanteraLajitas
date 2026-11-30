@@ -9,6 +9,7 @@ export default (config) => ({
     materiales: config.materiales,
     urlBuscar: config.urlBuscar,
     tasas: config.tasas,
+    donaciones: config.donaciones ?? { tope: null, donado: 0 },
     comprador: config.comprador ?? { id: null, nombre: '', tipo_documento: 'NIT', documento: '', ciudad: 'San José del Guaviare', impuestos: 'no', retefuente: false, reteica: false, deuda: 0, anticipo: 0 },
     lineas: config.lineas?.length ? config.lineas : [{ material_id: '', cantidad_m3: '' }],
     conductor: config.valores?.conductor ?? '',
@@ -27,6 +28,17 @@ export default (config) => ({
 
     dinero,
     m3,
+
+    /**
+     * Aviso del tope mensual de donaciones: 'superado' si el mes ya pasó el tope,
+     * 'superaria' si esta donación lo hace pasar, o null. No bloquea la remisión.
+     */
+    get avisoTopeDonaciones() {
+        const { tope, donado } = this.donaciones;
+        if (!tope) return null;
+        if (donado > tope) return 'superado';
+        return donado + this.total > tope ? 'superaria' : null;
+    },
 
     get compradorElegido() {
         return this.comprador.id !== null;
@@ -159,8 +171,8 @@ export default (config) => ({
         }
         this.lineas.forEach((l, i) => {
             if (!l.material_id) f.push({ clave: 'material-' + i, texto: 'El material de la línea ' + (i + 1) });
-            if (!(Number(l.cantidad_m3) > 0)) f.push({ clave: 'cantidad-' + i, texto: 'La cantidad (m³) de la línea ' + (i + 1) });
-            else if (this.excedeStock(l)) f.push({ clave: 'cantidad-' + i, texto: 'La línea ' + (i + 1) + ' pide más de lo que hay en patio (' + m3(this.material(l.material_id).stock_m3) + ' m³)' });
+            if (!(Number(l.cantidad_m3) > 0)) f.push({ clave: 'cantidad-' + i, texto: 'La cantidad de la línea ' + (i + 1) });
+            else if (this.excedeStock(l)) f.push({ clave: 'cantidad-' + i, texto: 'La línea ' + (i + 1) + ' pide más de lo que hay en patio (' + m3(this.material(l.material_id).stock_m3) + ' ' + this.material(l.material_id).unidad + ')' });
         });
         if (!this.conductor.trim()) f.push({ clave: 'conductor', texto: 'El nombre del conductor' });
         if (!this.placa.trim()) f.push({ clave: 'placa', texto: 'La placa del vehículo' });

@@ -20,7 +20,7 @@
         <thead>
             <tr class="mono muted text-[10px] tracking-[0.08em]">
                 <th class="py-1 text-left font-medium">MATERIAL</th>
-                <th class="py-1 text-right font-medium">M³</th>
+                <th class="py-1 text-right font-medium">CANT.</th>
                 <th class="py-1 text-right font-medium">VR/UNIT</th>
                 <th class="py-1 text-right font-medium">VR/TOTAL</th>
             </tr>
@@ -29,7 +29,7 @@
             <template x-for="(l, i) in lineasValidas" :key="i">
                 <tr class="border-t" style="border-color: #ebe6da">
                     <td class="py-1.5" x-text="material(l.material_id).nombre"></td>
-                    <td class="mono py-1.5 text-right" x-text="m3(l.cantidad_m3)"></td>
+                    <td class="mono py-1.5 text-right" x-text="m3(l.cantidad_m3) + ' ' + material(l.material_id).unidad"></td>
                     <td class="mono py-1.5 text-right" x-text="dinero(precio(l))"></td>
                     <td class="mono py-1.5 text-right" x-text="dinero(subtotal(l))"></td>
                 </tr>

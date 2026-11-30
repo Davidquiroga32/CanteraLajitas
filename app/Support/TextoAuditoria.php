@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\FormaPago;
 use App\Enums\Rol;
+use App\Enums\UnidadMedida;
 use App\Models\Auditoria;
 use App\Models\Comprador;
 use App\Models\Material;
@@ -26,6 +27,7 @@ class TextoAuditoria
         'remision' => 'Remisiones',
         'cartera' => 'Abonos y anticipos',
         'material' => 'Materiales y stock',
+        'donaciones' => 'Tope de donaciones',
         'comprador' => 'Compradores',
         'usuario' => 'Usuarios y contraseñas',
         'descarga' => 'Descargas de Excel y PDF',
@@ -53,6 +55,7 @@ class TextoAuditoria
         'nombre' => 'nombre',
         'name' => 'nombre',
         'precio_m3' => 'precio',
+        'unidad' => 'unidad',
         'stock_m3' => 'stock',
         'stock_minimo_m3' => 'stock mínimo',
         'color' => 'color',
@@ -77,6 +80,7 @@ class TextoAuditoria
     {
         $d = $registro->datos ?? [];
         $objeto = self::nombreDe($registro);
+        $unidad = $registro->auditable instanceof Material ? $registro->auditable->simbolo() : 'm³';
 
         return match ($registro->accion) {
             'sesion.ingreso' => ($d['automatico'] ?? false) ? 'Entró al sistema (sesión recordada en su equipo)' : 'Entró al sistema',
@@ -89,9 +93,9 @@ class TextoAuditoria
             'remision.anulada' => 'Anuló la remisión '.self::numero($d['numero'] ?? null).'. Motivo: '.($d['motivo'] ?? '—'),
             'cartera.abono' => 'Registró un abono de '.Formato::dinero($d['valor'] ?? 0).self::medio($d).' de '.$objeto,
             'cartera.anticipo' => 'Registró un anticipo de '.Formato::dinero($d['valor'] ?? 0).self::medio($d).' de '.$objeto,
-            'material.creado' => 'Creó el material '.$objeto.' a '.Formato::dinero($d['precio_m3'] ?? 0).' por m³',
-            'material.editado' => 'Editó el material '.$objeto.': '.self::cambios($d),
-            'material.stock' => 'Ajustó el stock de '.$objeto.': '.Formato::m3($d['antes'] ?? 0).' → '.Formato::m3($d['despues'] ?? 0).' m³'.(filled($d['nota'] ?? null) ? ' ('.$d['nota'].')' : ''),
+            'material.creado' => 'Creó el material '.$objeto.' a '.Formato::dinero($d['precio_m3'] ?? 0).' por '.$unidad,
+            'material.editado' => 'Editó el material '.$objeto.': '.self::cambios($d, $unidad),
+            'material.stock' => 'Ajustó el stock de '.$objeto.': '.Formato::m3($d['antes'] ?? 0).' → '.Formato::m3($d['despues'] ?? 0).' '.$unidad.(filled($d['nota'] ?? null) ? ' ('.$d['nota'].')' : ''),
             'comprador.creado' => 'Creó el comprador '.$objeto,
             'comprador.editado' => 'Editó el comprador '.$objeto.': '.self::cambios($d),
             'usuario.creado' => 'Creó el usuario '.$objeto.self::rol($d['role'] ?? null),
@@ -100,6 +104,9 @@ class TextoAuditoria
             'usuario.contrasena_propia' => 'Cambió su propia contraseña',
             'usuario.eliminado' => 'Eliminó al usuario '.$objeto.($d['definitivo'] ?? false ? ' (no tenía historial: se borró del todo)' : ' (se conservan sus remisiones y pagos)'),
             'usuario.restaurado' => 'Restauró al usuario '.$objeto,
+            'donaciones.tope' => ($d['despues'] ?? null)
+                ? 'Fijó el tope mensual de donaciones en '.Formato::dinero($d['despues']).(($d['antes'] ?? null) ? ' (antes '.Formato::dinero($d['antes']).')' : '')
+                : 'Quitó el tope mensual de donaciones',
             'descarga' => 'Descargó '.(self::DESCARGAS[$d['ruta'] ?? ''] ?? 'un archivo').($registro->auditable ? ' de '.$objeto : '').self::filtros($d['filtros'] ?? []),
             default => $registro->accion,
         };
@@ -156,7 +163,7 @@ class TextoAuditoria
      *
      * @param  array<string, mixed>  $datos
      */
-    private static function cambios(array $datos): string
+    private static function cambios(array $datos, string $unidad = 'm³'): string
     {
         $partes = [];
 
@@ -165,18 +172,19 @@ class TextoAuditoria
                 continue;
             }
 
-            $partes[] = (self::CAMPOS[$campo] ?? $campo).' '.self::valor($campo, $cambio['antes'] ?? null).' → '.self::valor($campo, $cambio['despues']);
+            $partes[] = (self::CAMPOS[$campo] ?? $campo).' '.self::valor($campo, $cambio['antes'] ?? null, $unidad).' → '.self::valor($campo, $cambio['despues'], $unidad);
         }
 
         return $partes ? implode('; ', $partes) : 'sin cambios';
     }
 
-    private static function valor(string $campo, mixed $valor): string
+    private static function valor(string $campo, mixed $valor, string $unidad = 'm³'): string
     {
         return match (true) {
             $valor === null || $valor === '' => '(vacío)',
             $campo === 'precio_m3' => Formato::dinero($valor),
-            in_array($campo, ['stock_m3', 'stock_minimo_m3'], true) => Formato::m3($valor).' m³',
+            in_array($campo, ['stock_m3', 'stock_minimo_m3'], true) => Formato::m3($valor).' '.$unidad,
+            $campo === 'unidad' => UnidadMedida::tryFrom((string) $valor)?->simbolo() ?? (string) $valor,
             in_array($campo, ['activo', 'retefuente', 'reteica'], true) => $valor ? 'Sí' : 'No',
             $campo === 'role' => Rol::tryFrom((string) $valor)?->label() ?? (string) $valor,
             default => is_scalar($valor) ? (string) $valor : json_encode($valor),

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\UnidadMedida;
 use Database\Factories\MaterialFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -12,11 +13,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Table('materiales')]
-#[Fillable(['nombre', 'precio_m3', 'stock_m3', 'stock_minimo_m3', 'color', 'activo'])]
+#[Fillable(['nombre', 'unidad', 'precio_m3', 'stock_m3', 'stock_minimo_m3', 'color', 'activo'])]
 class Material extends Model
 {
     /** @use HasFactory<MaterialFactory> */
     use HasFactory;
+
+    /**
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'unidad' => 'm3',
+    ];
 
     /**
      * @return array<string, string>
@@ -24,6 +32,7 @@ class Material extends Model
     protected function casts(): array
     {
         return [
+            'unidad' => UnidadMedida::class,
             'precio_m3' => 'integer',
             'stock_m3' => 'decimal:2',
             'stock_minimo_m3' => 'decimal:2',
@@ -37,6 +46,14 @@ class Material extends Model
     public function lineas(): HasMany
     {
         return $this->hasMany(RemisionLinea::class);
+    }
+
+    /**
+     * Símbolo de la unidad de venta: "m³" o "m²".
+     */
+    public function simbolo(): string
+    {
+        return $this->unidad->simbolo();
     }
 
     /**

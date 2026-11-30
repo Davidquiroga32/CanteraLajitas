@@ -91,7 +91,7 @@ class EquipoController extends Controller
 
         Auditoria::registrar('usuario.contrasena', $usuario);
 
-        return to_route('equipo.index')->with('ok', 'Contraseña de "'.$usuario->name.'" cambiada. Dísela en persona.');
+        return to_route('equipo.index')->with('contrasena_cambiada', $usuario->name);
     }
 
     /**

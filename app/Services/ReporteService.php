@@ -184,7 +184,7 @@ class ReporteService
      */
     private function m3(Builder $remisiones): float
     {
-        return (float) RemisionLinea::query()->whereIn('remision_id', (clone $remisiones)->select('id'))->sum('cantidad_m3');
+        return (float) RemisionLinea::query()->enMetrosCubicos()->whereIn('remision_id', (clone $remisiones)->select('id'))->sum('cantidad_m3');
     }
 
     /**
@@ -263,7 +263,7 @@ class ReporteService
      */
     private function porVendedor(Builder $ventas, int $total): Collection
     {
-        $m3PorVendedor = RemisionLinea::query()
+        $m3PorVendedor = RemisionLinea::query()->enMetrosCubicos()
             ->join('remisiones', 'remisiones.id', '=', 'remision_lineas.remision_id')
             ->whereIn('remision_lineas.remision_id', (clone $ventas)->select('id'))
             ->groupBy('remisiones.vendedor_id')

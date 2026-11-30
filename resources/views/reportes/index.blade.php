@@ -73,13 +73,13 @@
             <div class="tw">
                 <table class="t t-movil">
                     <thead>
-                        <tr><th>Material</th><th class="num">m³</th><th class="num">Valor</th><th class="num">%</th></tr>
+                        <tr><th>Material</th><th class="num">Cantidad</th><th class="num">Valor</th><th class="num">%</th></tr>
                     </thead>
                     <tbody>
                         @forelse ($reporte['materiales'] as $fila)
                             <tr>
                                 <td class="principal"><i class="sw" style="--c: {{ $fila['material']->color }}"></i>{{ $fila['material']->nombre }}</td>
-                                <td class="num" data-label="m³">{{ Formato::m3($fila['m3']) }}</td>
+                                <td class="num" data-label="Cantidad">{{ Formato::m3($fila['m3']) }} {{ $fila['material']->simbolo() }}</td>
                                 <td class="num" data-label="Valor"><b>{{ Formato::dinero($fila['valor']) }}</b></td>
                                 <td class="num" data-label="% del valor">{{ Formato::numero($fila['porcentaje'], 1) }}%</td>
                             </tr>

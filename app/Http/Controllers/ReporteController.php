@@ -78,12 +78,13 @@ class ReporteController extends Controller
                 'subtitulo' => $periodo.' · Sin donaciones',
                 'columnas' => [
                     ['titulo' => 'Material', 'ancho' => 26],
-                    ['titulo' => 'm³', 'tipo' => ExcelExport::M3, 'ancho' => 12],
+                    ['titulo' => 'Cantidad', 'tipo' => ExcelExport::M3, 'ancho' => 12],
+                    ['titulo' => 'Unidad', 'ancho' => 8],
                     ['titulo' => 'Valor', 'tipo' => ExcelExport::DINERO, 'ancho' => 18],
                     ['titulo' => '% del valor', 'ancho' => 12],
                 ],
-                'filas' => $reporte['materiales']->map(fn (array $f): array => [$f['material']->nombre, $f['m3'], $f['valor'], $f['porcentaje']]),
-                'totales' => ['TOTAL', (float) $reporte['materiales']->sum('m3'), (int) $reporte['materiales']->sum('valor'), 100],
+                'filas' => $reporte['materiales']->map(fn (array $f): array => [$f['material']->nombre, $f['m3'], $f['material']->simbolo(), $f['valor'], $f['porcentaje']]),
+                'totales' => ['TOTAL', '', '', (int) $reporte['materiales']->sum('valor'), 100],
             ],
             [
                 'nombre' => 'Por vendedor',
@@ -168,7 +169,7 @@ class ReporteController extends Controller
                 'filas' => $reporte['remisiones']->map(fn (Remision $r): array => [
                     $r->numeroFormateado(),
                     $r->emitida_en->format('d/m/Y H:i'),
-                    $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' m³')->implode(', '),
+                    $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' '.$l->material->simbolo())->implode(', '),
                     $r->totalM3(),
                     $r->forma_pago->label(),
                     $r->placa,
@@ -182,11 +183,12 @@ class ReporteController extends Controller
                 'subtitulo' => $rango->descripcion().' · Sin donaciones · Valor antes de retenciones',
                 'columnas' => [
                     ['titulo' => 'Material', 'ancho' => 26],
-                    ['titulo' => 'm³', 'tipo' => ExcelExport::M3, 'ancho' => 12],
+                    ['titulo' => 'Cantidad', 'tipo' => ExcelExport::M3, 'ancho' => 12],
+                    ['titulo' => 'Unidad', 'ancho' => 8],
                     ['titulo' => 'Valor', 'tipo' => ExcelExport::DINERO, 'ancho' => 18],
                 ],
-                'filas' => $reporte['materiales']->map(fn (array $f): array => [$f['material']->nombre, $f['m3'], $f['valor']]),
-                'totales' => ['TOTAL', (float) $reporte['materiales']->sum('m3'), (int) $reporte['materiales']->sum('valor')],
+                'filas' => $reporte['materiales']->map(fn (array $f): array => [$f['material']->nombre, $f['m3'], $f['material']->simbolo(), $f['valor']]),
+                'totales' => ['TOTAL', '', '', (int) $reporte['materiales']->sum('valor')],
             ],
         ]);
     }

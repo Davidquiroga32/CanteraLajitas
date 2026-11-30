@@ -2,9 +2,12 @@
 
 namespace App\Models;
 
+use App\Enums\UnidadMedida;
 use Database\Factories\RemisionLineaFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -26,6 +29,21 @@ class RemisionLinea extends Model
             'precio_m3' => 'integer',
             'subtotal' => 'integer',
         ];
+    }
+
+    /**
+     * Solo líneas de materiales que se venden por metro cúbico, para que los
+     * totales en m³ no mezclen los metros cuadrados de la piedra rajón.
+     *
+     * @param  Builder<RemisionLinea>  $query
+     */
+    #[Scope]
+    protected function enMetrosCubicos(Builder $query): void
+    {
+        $query->whereIn(
+            $query->qualifyColumn('material_id'),
+            Material::query()->where('unidad', UnidadMedida::MetroCubico)->select('id'),
+        );
     }
 
     /**

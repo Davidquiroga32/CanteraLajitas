@@ -52,7 +52,7 @@ class MaterialController extends Controller
         }
 
         $mensaje = $cambios->has('precio_m3')
-            ? 'Precio de '.$material->nombre.' actualizado a '.Formato::dinero($material->precio_m3).' por m³. Las remisiones ya emitidas conservan su precio.'
+            ? 'Precio de '.$material->nombre.' actualizado a '.Formato::dinero($material->precio_m3).' por '.$material->simbolo().'. Las remisiones ya emitidas conservan su precio.'
             : 'Material "'.$material->nombre.'" actualizado.';
 
         return to_route('materiales.index')->with('ok', $mensaje);
@@ -81,6 +81,6 @@ class MaterialController extends Controller
             ]);
         });
 
-        return to_route('materiales.index')->with('ok', 'Stock de '.$material->nombre.' actualizado: '.Formato::m3($material->fresh()->stock_m3).' m³ en patio.');
+        return to_route('materiales.index')->with('ok', 'Stock de '.$material->nombre.' actualizado: '.Formato::m3($material->fresh()->stock_m3).' '.$material->simbolo().' en patio.');
     }
 }
