@@ -7,6 +7,7 @@
 
         <title>{{ isset($titulo) ? $titulo.' · ' : '' }}{{ config('app.name', 'Cantera Lajitas') }}</title>
         <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}">
+        @include('layouts.partials.app-instalable')
 
         @include('layouts.partials.fuentes')
 

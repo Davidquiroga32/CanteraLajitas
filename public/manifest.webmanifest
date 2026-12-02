@@ -1,0 +1,19 @@
+{
+    "id": "/",
+    "name": "Cantera Lajitas",
+    "short_name": "Cantera Lajitas",
+    "description": "Remisiones, cartera y reportes de Cantera Lajitas S.A.S.",
+    "lang": "es-CO",
+    "dir": "ltr",
+    "start_url": "/",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "any",
+    "background_color": "#ece8de",
+    "theme_color": "#162342",
+    "icons": [
+        { "src": "/images/app/icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "/images/app/icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "/images/app/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

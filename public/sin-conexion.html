@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#162342">
+    <title>Sin conexión · Cantera Lajitas</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: #ece8de; color: #1d1c19; font: 17px/1.5 Arial, Helvetica, sans-serif; }
+        main { width: 100%; max-width: 420px; background: #faf8f2; border-radius: 16px; padding: 28px 24px; box-shadow: 0 6px 20px rgba(22, 35, 66, .1); text-align: center; }
+        img { width: 88px; height: auto; }
+        h1 { margin: 16px 0 8px; font: 700 1.6rem/1.2 Georgia, serif; color: #162342; }
+        p { margin: 0 0 14px; }
+        .aviso { background: #fbeedd; border: 1px solid #f0d2a8; color: #6b3f08; border-radius: 10px; padding: 12px 14px; font-size: 15.5px; text-align: left; }
+        button { width: 100%; margin-top: 8px; min-height: 52px; border: 0; border-radius: 10px; background: #da7d15; color: #1c1306; font: 700 17px Arial, sans-serif; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <img src="/images/app/icono-192.png" alt="Cantera Lajitas">
+        <h1>No hay conexión a internet</h1>
+        <p>Revisa que la tablet tenga datos o Wi-Fi.</p>
+        <p class="aviso">Si estabas emitiendo una remisión, <b>no se alcanzó a guardar</b>. Cuando vuelva la señal, entra de nuevo y revisa en Remisiones antes de repetirla.</p>
+        <button type="button" onclick="location.reload()">Reintentar</button>
+    </main>
+</body>
+</html>

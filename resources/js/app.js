@@ -14,3 +14,8 @@ Alpine.data('recordarIngreso', recordarIngreso);
 Alpine.directive('miles', miles);
 
 Alpine.start();
+
+// App instalable: el service worker solo muestra "No hay conexión" cuando falta internet.
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
