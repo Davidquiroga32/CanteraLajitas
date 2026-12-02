@@ -261,6 +261,8 @@ class RemisionControllerTest extends TestCase
         $response->assertOk();
         $response->assertHeader('content-type', 'application/pdf');
         $response->assertDownload('remision-000001.pdf');
+        $this->assertMatchesRegularExpression('#/MediaBox \[0\.000 0\.000 226\.772 \d+\.\d+\]#', $response->getContent(), 'Cada copia debe ir en una tirilla de 80 mm de ancho.');
+        $this->assertSame(3, preg_match_all('#/Type /Page\b(?!s)#', $response->getContent()));
     }
 
     public function test_buyer_search_returns_matches_with_balances(): void

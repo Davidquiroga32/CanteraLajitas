@@ -14,6 +14,7 @@ use App\Support\FiltroRemisiones;
 use App\Support\Formato;
 use App\Support\TopeDonaciones;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Dompdf\Frame;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,6 +26,11 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class RemisionController extends Controller
 {
+    /**
+     * Ancho del papel térmico de 80 mm, en puntos de PDF.
+     */
+    private const ANCHO_TIRILLA_PT = 80 / 25.4 * 72;
+
     /**
      * Historial con filtros por fechas, material, vendedor, forma de pago y búsqueda.
      */
@@ -175,14 +181,41 @@ class RemisionController extends Controller
     {
         Gate::authorize('view', $remision);
 
-        $pdf = Pdf::loadView('remisiones.pdf', [
+        $datos = [
             'remision' => $this->cargar($remision),
             'config' => Configuracion::todas(),
             'copias' => $this->copias(),
             'paraPdf' => true,
-        ])->setPaper('letter');
+        ];
+
+        $pdf = Pdf::loadView('remisiones.pdf', $datos)->setPaper([0, 0, self::ANCHO_TIRILLA_PT, $this->altoTirilla($datos)]);
 
         return $pdf->download('remision-'.$remision->numeroFormateado().'.pdf');
+    }
+
+    /**
+     * Alto en puntos de una copia en tirilla de 80 mm. El PDF no tiene rollo
+     * continuo: se mide una copia en una hoja muy larga y cada copia ocupa una página de ese alto.
+     *
+     * @param  array<string, mixed>  $datos
+     */
+    private function altoTirilla(array $datos): float
+    {
+        $alto = 0.0;
+        $medicion = Pdf::loadView('remisiones.pdf', [...$datos, 'copias' => array_slice($datos['copias'], 0, 1)])
+            ->setPaper([0, 0, self::ANCHO_TIRILLA_PT, 5000]);
+
+        $medicion->getDomPDF()->setCallbacks([[
+            'event' => 'end_frame',
+            'f' => function (Frame $frame) use (&$alto): void {
+                if (str_contains((string) $frame->get_node()->attributes?->getNamedItem('class')?->nodeValue, 'copia')) {
+                    $alto = max($alto, $frame->get_position('y') + $frame->get_margin_height());
+                }
+            },
+        ]]);
+        $medicion->output();
+
+        return $alto > 0 ? ceil($alto) + 6 : 1200.0;
     }
 
     /**

@@ -5,8 +5,9 @@
     <title>Remisión {{ $remision->numeroFormateado() }}</title>
     @include('remisiones.partials.estilos-documento')
     <style>
-        @page { margin: 14mm 12mm; }
+        @page { margin: 0; }
         body { margin: 0; }
+        .rm { margin: 0 4mm; }
         .copia { page-break-after: always; }
         .copia:last-child { page-break-after: auto; }
     </style>

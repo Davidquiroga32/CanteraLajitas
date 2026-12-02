@@ -96,12 +96,9 @@
             <x-tag-pago :forma="$remision->forma_pago" />
         </div>
         <div class="pd">
-            <div class="overflow-x-auto">
-                <div class="min-w-[640px] bg-white p-3">
-                    @include('remisiones.partials.documento', ['copia' => null, 'paraPdf' => false])
-                </div>
+            <div class="rm-fluido mx-auto w-full bg-white shadow-sm" style="max-width: 74mm; border: 1px solid var(--line)">
+                @include('remisiones.partials.documento', ['copia' => null, 'paraPdf' => false])
             </div>
-            <p class="muted mt-2 text-[12.5px] sm:hidden">Desliza a los lados para ver toda la remisión.</p>
         </div>
     </section>
 </x-app-layout>
