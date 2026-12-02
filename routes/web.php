@@ -50,6 +50,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/cartera/{comprador}', [CarteraController::class, 'show'])->whereNumber('comprador')->name('cartera.show');
         Route::post('/cartera/{comprador}/abono', [CarteraController::class, 'abono'])->whereNumber('comprador')->name('cartera.abono');
         Route::post('/cartera/{comprador}/anticipo', [CarteraController::class, 'anticipo'])->whereNumber('comprador')->name('cartera.anticipo');
+        Route::post('/cartera/{comprador}/devolucion', [CarteraController::class, 'devolucion'])->whereNumber('comprador')->name('cartera.devolucion');
         Route::get('/cartera/{comprador}/estado-cuenta/excel', [CarteraController::class, 'estadoCuentaExcel'])->whereNumber('comprador')->middleware(RegistrarDescarga::class)->name('cartera.estado-excel');
         Route::get('/cartera/{comprador}/estado-cuenta/pdf', [CarteraController::class, 'estadoCuentaPdf'])->whereNumber('comprador')->middleware(RegistrarDescarga::class)->name('cartera.estado-pdf');
         Route::get('/donaciones', [DonacionController::class, 'index'])->name('donaciones.index');

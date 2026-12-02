@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TipoMovimiento;
 use App\Models\Comprador;
 use App\Models\MovimientoCartera;
 use App\Models\User;
@@ -206,6 +207,66 @@ class CarteraControllerTest extends TestCase
         $this->actingAs($admin)->get(route('cartera.estado-pdf', $comprador))->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->actingAs($admin)->get(route('cartera.excel'))->assertOk()->assertDownload();
         $this->actingAs($admin)->get(route('cartera.pdf', ['ver' => 'anticipos']))->assertOk();
+    }
+
+    public function test_admin_returns_unspent_advance_to_the_buyer(): void
+    {
+        $comprador = Comprador::factory()->create();
+        MovimientoCartera::factory()->for($comprador)->create(['valor' => 50_000_000]);
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post(route('cartera.devolucion', $comprador), [
+            'valor' => '5.000.000',
+            'medio_pago' => 'transferencia',
+            'fecha' => now()->format('Y-m-d'),
+        ])->assertRedirect(route('cartera.show', $comprador));
+
+        $this->assertSame(45_000_000, $comprador->saldoAnticipo());
+        $this->assertDatabaseHas('movimientos_cartera', ['comprador_id' => $comprador->id, 'tipo' => TipoMovimiento::DevolucionAnticipo->value, 'valor' => -5_000_000]);
+        $this->assertDatabaseHas('auditoria', ['accion' => 'cartera.devolucion', 'user_id' => $admin->id]);
+        $this->get(route('cartera.show', $comprador))->assertSee('Devolución de anticipo');
+    }
+
+    public function test_cannot_return_more_than_the_advance_balance(): void
+    {
+        $comprador = Comprador::factory()->create();
+        MovimientoCartera::factory()->for($comprador)->create(['valor' => 5_000_000]);
+
+        $this->actingAs(User::factory()->admin()->create())->post(route('cartera.devolucion', $comprador), [
+            'valor' => '6.000.000',
+            'medio_pago' => 'efectivo',
+            'fecha' => now()->format('Y-m-d'),
+        ])->assertSessionHasErrors('valor', errorBag: 'devolucion');
+
+        $this->assertSame(5_000_000, $comprador->saldoAnticipo());
+    }
+
+    public function test_return_button_with_confirmation_only_when_there_is_an_advance(): void
+    {
+        $conAnticipo = Comprador::factory()->create();
+        MovimientoCartera::factory()->for($conAnticipo)->create(['valor' => 5_000_000]);
+        $sinAnticipo = Comprador::factory()->create();
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get(route('cartera.show', $conAnticipo))
+            ->assertSee('Devolver anticipo')
+            ->assertSee('¿Seguro que vas a devolver esta plata?', false)
+            ->assertSeeInOrder(['No, revisar', 'Sí, devolver']);
+        $this->get(route('cartera.show', $sinAnticipo))->assertDontSee('Devolver anticipo');
+    }
+
+    public function test_seller_cannot_return_advances(): void
+    {
+        $comprador = Comprador::factory()->create();
+        MovimientoCartera::factory()->for($comprador)->create(['valor' => 5_000_000]);
+
+        $this->actingAs(User::factory()->create())->post(route('cartera.devolucion', $comprador), [
+            'valor' => '1000',
+            'medio_pago' => 'efectivo',
+            'fecha' => now()->format('Y-m-d'),
+        ])->assertForbidden();
+
+        $this->assertSame(5_000_000, $comprador->saldoAnticipo());
     }
 
     public function test_cartera_is_admin_only(): void

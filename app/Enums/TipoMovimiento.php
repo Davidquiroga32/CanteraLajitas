@@ -19,6 +19,9 @@ enum TipoMovimiento: string
     /** Reversa del efecto de una remisión anulada. */
     case ReversoAnulacion = 'reverso_anulacion';
 
+    /** La empresa le devuelve al comprador anticipo que no gastó: descuenta del saldo a favor. */
+    case DevolucionAnticipo = 'devolucion_anticipo';
+
     public function label(): string
     {
         return match ($this) {
@@ -27,6 +30,7 @@ enum TipoMovimiento: string
             self::AnticipoRecibido => 'Anticipo recibido',
             self::ConsumoRemision => 'Remisión con anticipo',
             self::ReversoAnulacion => 'Reverso por anulación',
+            self::DevolucionAnticipo => 'Devolución de anticipo',
         };
     }
 }

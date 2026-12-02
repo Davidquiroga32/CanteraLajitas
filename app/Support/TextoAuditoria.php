@@ -93,6 +93,7 @@ class TextoAuditoria
             'remision.anulada' => 'Anuló la remisión '.self::numero($d['numero'] ?? null).self::frente($registro).'. Motivo: '.($d['motivo'] ?? '—'),
             'cartera.abono' => 'Registró un abono de '.Formato::dinero($d['valor'] ?? 0).self::medio($d).' de '.$objeto,
             'cartera.anticipo' => 'Registró un anticipo de '.Formato::dinero($d['valor'] ?? 0).self::medio($d).' de '.$objeto,
+            'cartera.devolucion' => 'Devolvió '.Formato::dinero($d['valor'] ?? 0).' de anticipo'.self::medio($d).' a '.$objeto,
             'material.creado' => 'Creó el material '.$objeto.' a '.Formato::dinero($d['precio_m3'] ?? 0).' por '.$unidad,
             'material.editado' => 'Editó el material '.$objeto.': '.self::cambios($d, $unidad),
             'material.stock' => 'Ajustó el stock de '.$objeto.': '.Formato::m3($d['antes'] ?? 0).' → '.Formato::m3($d['despues'] ?? 0).' '.$unidad.(filled($d['nota'] ?? null) ? ' ('.$d['nota'].')' : ''),

@@ -98,7 +98,7 @@ class CompradorController extends Controller
         if ($deuda > 0 || $anticipo > 0) {
             return to_route('compradores.index', ['ver' => $comprador->id])->withErrors(['eliminar' => $deuda > 0
                 ? '"'.$comprador->nombre.'" debe '.Formato::dinero($deuda).'. Primero registra sus abonos en Cartera.'
-                : '"'.$comprador->nombre.'" tiene '.Formato::dinero($anticipo).' de anticipo a favor. Primero se debe gastar o devolver.',
+                : '"'.$comprador->nombre.'" tiene '.Formato::dinero($anticipo).' de anticipo a favor. Primero se debe gastar o devolver con "Devolver anticipo" en Cartera.',
             ], 'eliminar');
         }
 

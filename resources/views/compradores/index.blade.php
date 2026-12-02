@@ -195,7 +195,7 @@
                                         @if ((int) $seleccionado->saldo_credito > 0)
                                             Debe <b>{{ Formato::dinero($seleccionado->saldo_credito) }}</b>. Primero registra sus abonos en Cartera.
                                         @else
-                                            Tiene <b>{{ Formato::dinero($seleccionado->saldo_anticipo) }}</b> de anticipo a favor. Primero se debe gastar o devolver.
+                                            Tiene <b>{{ Formato::dinero($seleccionado->saldo_anticipo) }}</b> de anticipo a favor. Primero se debe gastar o devolver con "Devolver anticipo" en Cartera.
                                         @endif
                                     </p>
                                 </div>

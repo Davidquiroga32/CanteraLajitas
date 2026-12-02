@@ -86,6 +86,22 @@ class CarteraController extends Controller
         return redirect($destino)->with('ok', 'Anticipo de '.Formato::dinero($datos['valor']).' registrado. Saldo a favor: '.Formato::dinero($comprador->saldoAnticipo()).'.');
     }
 
+    /**
+     * Devuelve al comprador anticipo que no gastó (solo administrador).
+     */
+    public function devolucion(Request $request, Comprador $comprador): RedirectResponse
+    {
+        $datos = $this->validarPago($request, 'devolucion');
+
+        try {
+            $this->cartera->devolverAnticipo($comprador, $datos['valor'], FormaPago::from($datos['medio_pago']), $request->user(), $datos['nota'] ?? null, $datos['fecha']);
+        } catch (ValidationException $e) {
+            throw $e->errorBag('devolucion');
+        }
+
+        return to_route('cartera.show', $comprador)->with('ok', 'Se registró la devolución de '.Formato::dinero($datos['valor']).' a '.$comprador->nombre.'. Saldo a favor: '.Formato::dinero($comprador->saldoAnticipo()).'.');
+    }
+
     public function exportarExcel(Request $request): BinaryFileResponse
     {
         $vista = $request->query('ver') === 'anticipos' ? 'anticipos' : 'deudores';

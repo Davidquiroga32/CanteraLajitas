@@ -98,6 +98,50 @@ class CarteraService
     }
 
     /**
+     * La empresa le devuelve al comprador anticipo que no gastó (por ejemplo, dejó
+     * 50 millones y solo usó 45). Descuenta del saldo a favor.
+     *
+     * @throws ValidationException si el valor no es positivo o supera el saldo a favor.
+     */
+    public function devolverAnticipo(
+        Comprador $comprador,
+        int $valor,
+        FormaPago $medio,
+        User $usuario,
+        ?string $nota = null,
+        ?CarbonInterface $fecha = null,
+    ): MovimientoCartera {
+        $this->validarMedio($medio);
+
+        return DB::transaction(function () use ($comprador, $valor, $medio, $usuario, $nota, $fecha): MovimientoCartera {
+            // Bloquea al comprador: si al mismo tiempo se emite una remisión con su
+            // anticipo, una espera a la otra y no se devuelve plata ya gastada.
+            Comprador::query()->whereKey($comprador->id)->lockForUpdate()->first();
+            $saldo = $comprador->saldoAnticipo(bloquear: true);
+
+            if ($valor <= 0 || $valor > $saldo) {
+                throw ValidationException::withMessages([
+                    'valor' => 'La devolución debe ser mayor a cero y no puede superar el saldo a favor ($ '.number_format($saldo, 0, ',', '.').').',
+                ]);
+            }
+
+            $movimiento = $comprador->movimientosCartera()->create([
+                'cuenta' => CuentaCartera::Anticipo,
+                'tipo' => TipoMovimiento::DevolucionAnticipo,
+                'valor' => -$valor,
+                'medio_pago' => $medio,
+                'nota' => $nota,
+                'user_id' => $usuario->id,
+                'registrado_en' => $fecha ?? now(),
+            ]);
+
+            Auditoria::registrar('cartera.devolucion', $comprador, ['valor' => $valor, 'medio' => $medio->value]);
+
+            return $movimiento;
+        });
+    }
+
+    /**
      * Movimientos de una cuenta del comprador en orden cronológico, con el saldo
      * acumulado después de cada uno.
      *
