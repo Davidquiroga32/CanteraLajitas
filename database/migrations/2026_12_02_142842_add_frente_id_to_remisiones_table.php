@@ -25,9 +25,14 @@ return new class extends Migration
 
     public function down(): void
     {
+        // En MySQL la llave foránea usa el índice: primero se quita la llave.
+        Schema::table('remisiones', function (Blueprint $table) {
+            $table->dropForeign(['frente_id']);
+        });
+
         Schema::table('remisiones', function (Blueprint $table) {
             $table->dropIndex(['frente_id', 'emitida_en']);
-            $table->dropConstrainedForeignId('frente_id');
+            $table->dropColumn('frente_id');
         });
     }
 };
