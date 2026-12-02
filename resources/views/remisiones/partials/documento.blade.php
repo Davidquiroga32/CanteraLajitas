@@ -104,12 +104,12 @@
         <div>{{ $vendedor->name }}</div>
     </div>
     <div class="rm-firma">
-        <div class="rm-et">CLIENTE</div>
-        <div>{{ $comprador->nombre }}</div>
-    </div>
-    <div class="rm-firma">
         <div class="rm-et">CONDUCTOR</div>
         <div>{{ $remision->conductor }}</div>
+    </div>
+    <div class="rm-firma">
+        <div class="rm-et">CLIENTE</div>
+        <div>{{ $comprador->nombre }}</div>
     </div>
 
     <div class="rm-sep"></div>

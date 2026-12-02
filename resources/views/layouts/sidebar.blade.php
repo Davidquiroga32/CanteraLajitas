@@ -13,10 +13,22 @@
     $usuario = auth()->user();
 @endphp
 
-<aside class="sb" :class="{ 'open': menuAbierto }">
+<div class="sb-fondo noprint" :class="{ 'open': menuAbierto }" @click="menuAbierto = false" aria-hidden="true"></div>
+
+<aside id="menu-principal" class="sb" :class="{ 'open': menuAbierto }" aria-label="Menú principal" @keydown.escape.window="menuAbierto = false">
     <a class="logo" href="{{ route('dashboard') }}" aria-label="Cantera Lajitas — Inicio">
         <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas SAS" width="128" height="120">
     </a>
+
+    {{-- Solo en el celular: el menú entra desde la derecha con su propio botón para cerrar. --}}
+    <div class="sb-cab">
+        <a href="{{ route('dashboard') }}" aria-label="Cantera Lajitas — Inicio">
+            <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas SAS" width="52" height="49">
+        </a>
+        <button type="button" class="sb-cerrar" @click="menuAbierto = false" aria-label="Cerrar menú">
+            <x-icono nombre="cerrar" class="h-5 w-5" />
+        </button>
+    </div>
 
     <a class="cta" href="{{ route('remisiones.create') }}">
         <x-icono nombre="mas" class="w-5 h-5" stroke-width="1.9" />

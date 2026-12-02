@@ -13,13 +13,12 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body x-data="{ menuAbierto: false }">
+    <body x-data="{ menuAbierto: false }" x-effect="document.documentElement.style.overflow = menuAbierto ? 'hidden' : ''">
         <div class="mtop noprint">
             <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas SAS" width="54" height="51">
-            <button type="button" class="btn sm" @click="menuAbierto = ! menuAbierto" :aria-expanded="menuAbierto" :aria-label="menuAbierto ? 'Cerrar menú' : 'Abrir menú'">
-                <x-icono nombre="menu" class="w-5 h-5" x-show="! menuAbierto" />
-                <x-icono nombre="cerrar" class="w-5 h-5" x-show="menuAbierto" x-cloak />
-                <span x-text="menuAbierto ? 'Cerrar' : 'Menú'">Menú</span>
+            <button type="button" class="btn sm" @click="menuAbierto = true" :aria-expanded="menuAbierto" aria-controls="menu-principal" aria-label="Abrir menú">
+                <x-icono nombre="menu" class="w-5 h-5" />
+                <span>Menú</span>
             </button>
         </div>
 

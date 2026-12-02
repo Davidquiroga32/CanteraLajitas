@@ -191,6 +191,40 @@
         background: #e88c22;
     }
 
+    /* Cabecera del menú en el celular (logo pequeño y botón para cerrar). */
+    .sb .sb-cab {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        padding: 2px 2px 14px;
+        margin-bottom: 14px;
+        border-bottom: 1px solid var(--line);
+    }
+
+    .sb .sb-cab img {
+        width: 52px;
+        height: auto;
+    }
+
+    .sb .sb-cerrar {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        border: 1px solid var(--line2);
+        background: #fff;
+        color: var(--navy);
+    }
+
+    .sb .sb-cerrar:focus-visible {
+        outline: 3px solid rgba(218, 125, 21, 0.45);
+    }
+
+    .sb-fondo {
+        display: none;
+    }
+
     .sb .me {
         margin-top: auto;
         border-top: 1px solid var(--line);
@@ -1524,19 +1558,64 @@
             display: flex;
         }
 
+        /* Menú del celular: panel que entra desde la derecha sobre un fondo oscurecido. */
         .sb {
-            display: none;
-            position: static;
-            height: auto;
-            padding: 16px;
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 60;
+            width: min(86vw, 340px);
+            height: 100dvh;
+            padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+            border-right: 0;
+            border-left: 1px solid var(--line);
+            border-radius: 22px 0 0 22px;
+            box-shadow: -18px 0 48px rgba(22, 35, 66, 0.22);
+            transform: translateX(105%);
+            visibility: hidden;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.3s;
+            overscroll-behavior: contain;
         }
 
         .sb.open {
-            display: flex;
+            transform: none;
+            visibility: visible;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
         }
 
         .sb .logo {
             display: none;
+        }
+
+        .sb .sb-cab {
+            display: flex;
+        }
+
+        .sb a.nv {
+            padding: 13px 14px;
+            font-size: 16px;
+        }
+
+        .sb a.nv.on::before {
+            display: none;
+        }
+
+        .sb-fondo {
+            display: block;
+            position: fixed;
+            inset: 0;
+            z-index: 55;
+            background: rgba(22, 35, 66, 0.42);
+            backdrop-filter: blur(2px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .sb-fondo.open {
+            opacity: 1;
+            pointer-events: auto;
         }
 
         main.pg {

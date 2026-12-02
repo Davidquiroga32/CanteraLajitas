@@ -255,7 +255,7 @@ class RemisionControllerTest extends TestCase
         $response->assertSee('Lic. Ambiental No. 205');
         $response->assertSee('000001');
         $response->assertDontSee('C.C. 1.121.845.330');
-        $response->assertSeeInOrder(['QUIEN DESPACHA', 'Sebastián Cárdenas', 'CLIENTE', 'Consorcio Vial Orinoquía', 'CONDUCTOR', 'Carlos Piñeros']);
+        $response->assertSeeInOrder(['QUIEN DESPACHA', 'Sebastián Cárdenas', 'CONDUCTOR', 'Carlos Piñeros', 'CLIENTE', 'Consorcio Vial Orinoquía']);
         $response->assertSee('901.220.664-9');
         $this->assertSame(1, substr_count($response->getContent(), 'COPIA VENDEDOR'));
         $this->assertSame(2, substr_count($response->getContent(), 'COPIA CLIENTE'));
