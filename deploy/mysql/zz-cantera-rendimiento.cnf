@@ -1,0 +1,8 @@
+# Cantera Lajitas: el disco del VPS tarda en confirmar cada escritura (fsync).
+# Se confirma una vez por segundo en vez de en cada transacción, y se apaga el
+# registro binario (no hay réplicas; las copias diarias no lo usan).
+# Si el servidor se apaga de golpe se puede perder como mucho el último segundo.
+# provision.sh lo copia a /etc/mysql/mysql.conf.d/zz-cantera-rendimiento.cnf
+[mysqld]
+innodb_flush_log_at_trx_commit = 2
+disable_log_bin

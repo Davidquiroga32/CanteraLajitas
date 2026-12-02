@@ -156,6 +156,10 @@ sudo -u "$APP_USUARIO" php artisan db:seed --force
 sudo -u "$APP_USUARIO" php artisan storage:link || true
 sudo -u "$APP_USUARIO" php artisan optimize
 
+paso "MySQL: escrituras más rápidas en el disco del VPS"
+cp "$APP_DIR/deploy/mysql/zz-cantera-rendimiento.cnf" /etc/mysql/mysql.conf.d/zz-cantera-rendimiento.cnf
+systemctl restart mysql
+
 paso "PHP-FPM propio del sitio"
 cp "$APP_DIR/deploy/php/cantera.conf" "/etc/php/${PHP}/fpm/pool.d/cantera.conf"
 systemctl reload "php${PHP}-fpm"
