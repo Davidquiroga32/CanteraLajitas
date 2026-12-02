@@ -1316,36 +1316,35 @@
     }
 
     /* ---------- login ---------- */
+    /* Ingreso a pantalla completa: marca a la izquierda y formulario a la derecha. */
     .lg {
         min-height: 100vh;
         display: grid;
-        place-items: center;
-        padding: 30px;
+        padding: 0;
         background: linear-gradient(180deg, rgba(22, 35, 66, 0.55), rgba(22, 35, 66, 0.92)),
             repeating-linear-gradient(172deg, #4b463c 0 38px, #3e3a31 38px 70px, #554f43 70px 96px, #352f27 96px 130px);
     }
 
     .lg .box {
-        width: min(900px, 100%);
+        width: 100%;
+        min-height: 100vh;
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
         background: var(--card);
-        border-radius: 14px;
         overflow: hidden;
-        box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
     }
 
     /* Panel izquierdo claro: el logo se ve con sus colores, sin recuadro. */
     .lg .l {
         background: #fbf8f1;
         color: var(--navy);
-        padding: 44px 40px;
+        padding: clamp(40px, 6vw, 88px) clamp(36px, 6vw, 96px);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
         position: relative;
         overflow: hidden;
-        min-height: 520px;
+        min-height: 100vh;
         border-right: 1px solid var(--line);
     }
 
@@ -1353,22 +1352,29 @@
     .lg .l::after {
         content: '';
         position: absolute;
-        inset: auto -40px -60px -40px;
-        height: 150px;
+        inset: auto -40px -70px -40px;
+        height: 230px;
         transform: rotate(-6deg);
         background: repeating-linear-gradient(180deg, rgba(218, 125, 21, 0.16) 0 14px, rgba(149, 85, 21, 0.12) 14px 26px, rgba(22, 35, 66, 0.08) 26px 40px);
     }
 
     .lg .l h1 {
-        font-size: 2.5rem;
+        font-size: clamp(2.5rem, 3.6vw, 3.6rem);
         color: var(--navy);
-        margin-top: 26px;
+        margin-top: 34px;
+        max-width: 560px;
+    }
+
+    .lg .l > div img {
+        width: clamp(160px, 13vw, 220px);
+        height: auto;
     }
 
     .lg .l p {
         color: #4f5468;
-        margin-top: 14px;
-        max-width: 340px;
+        margin-top: 18px;
+        max-width: 440px;
+        font-size: 17px;
     }
 
     .lg .l .pie {
@@ -1380,10 +1386,15 @@
 
     .lg .r {
         background: #fff;
-        padding: 44px 40px;
+        padding: 48px clamp(32px, 5vw, 80px);
         display: grid;
         gap: 18px;
         align-content: center;
+        justify-items: center;
+    }
+
+    .lg .r > * {
+        width: min(440px, 100%);
     }
 
     /* Tarjeta que ocupa dos columnas en pantallas anchas. */
@@ -1987,7 +1998,7 @@
             gap: 14px;
         }
 
-        .lg .l img {
+        .lg .l > div img {
             width: 76px;
             flex: none;
         }
