@@ -35,7 +35,7 @@
         </x-slot>
     </x-encabezado>
 
-    <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="kpis mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div class="kp" style="--c: var(--bad)">
             <div class="l">Debe</div>
             <div class="v" style="color: {{ $deuda > 0 ? 'var(--bad)' : 'var(--navy)' }}">{{ Formato::dinero($deuda) }}</div>

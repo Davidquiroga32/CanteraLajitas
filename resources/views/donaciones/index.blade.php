@@ -37,7 +37,7 @@
             </div>
         @endif
 
-        <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div class="kpis mb-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-kpi etiqueta="Tope mensual" :valor="$resumen->tieneTope() ? Formato::dinero($resumen->tope) : 'Sin tope'" color="var(--navy)">
                 {{ $resumen->tieneTope() ? 'Lo fija el administrador' : 'Ponle un tope para recibir el aviso' }}
             </x-kpi>

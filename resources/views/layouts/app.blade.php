@@ -13,14 +13,18 @@
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
-    <body x-data="{ menuAbierto: false }" x-effect="document.documentElement.style.overflow = menuAbierto ? 'hidden' : ''">
-        <div class="mtop noprint">
-            <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas SAS" width="54" height="51">
-            <button type="button" class="btn sm" @click="menuAbierto = true" :aria-expanded="menuAbierto" aria-controls="menu-principal" aria-label="Abrir menú">
-                <x-icono nombre="menu" class="w-5 h-5" />
-                <span>Menú</span>
+    @php($conBarraInferior = ! request()->routeIs('remisiones.create'))
+    <body x-data="{ menuAbierto: false }" x-effect="document.documentElement.style.overflow = menuAbierto ? 'hidden' : ''" @class(['con-bnav' => $conBarraInferior])>
+        {{-- Barra superior del celular: logo, nombre de la página y menú. --}}
+        <header class="mtop noprint">
+            <a href="{{ route('dashboard') }}" class="mtop-logo" aria-label="Cantera Lajitas — Inicio">
+                <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas SAS" width="44" height="41">
+            </a>
+            <span class="mtop-titulo">{{ $titulo ?? 'Cantera Lajitas' }}</span>
+            <button type="button" class="mtop-menu" @click="menuAbierto = true" :aria-expanded="menuAbierto" aria-controls="menu-principal" aria-label="Abrir menú">
+                <x-icono nombre="menu" class="h-6 w-6" />
             </button>
-        </div>
+        </header>
 
         <div class="app">
             @include('layouts.sidebar')
@@ -31,6 +35,10 @@
                 </main>
             </div>
         </div>
+
+        @if ($conBarraInferior)
+            @include('layouts.partials.barra-inferior')
+        @endif
 
         @if (session('ok'))
             <div class="toast noprint" role="status" x-data="{ visible: true }" x-show="visible" x-init="setTimeout(() => visible = false, 3500)" x-transition>

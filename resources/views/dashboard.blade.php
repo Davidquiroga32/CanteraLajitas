@@ -21,7 +21,7 @@
                   :subtitulo="ucfirst(now()->translatedFormat('l j \d\e F \d\e Y')).'. '.($esAdmin ? 'Así va la cantera hoy.' : 'Estas son tus ventas registradas.')">
         {{ $saludo }}, <em>{{ explode(' ', $usuario->name)[0] }}</em>
         <x-slot name="acciones">
-            <a class="btn acento grande" href="{{ route('remisiones.create') }}">+ Nueva remisión</a>
+            <a class="btn acento grande solo-escritorio" href="{{ route('remisiones.create') }}">+ Nueva remisión</a>
         </x-slot>
     </x-encabezado>
 

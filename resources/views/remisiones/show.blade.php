@@ -46,8 +46,8 @@
         </div>
     @endif
 
-    <div class="mb-6 grid gap-3 sm:flex sm:flex-wrap">
-        <a class="btn acento grande" href="{{ route('remisiones.imprimir', [$remision, 'auto' => 1]) }}">
+    <div class="mb-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap">
+        <a class="btn acento grande col-span-2" href="{{ route('remisiones.imprimir', [$remision, 'auto' => 1]) }}">
             <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6" /><rect x="3" y="9" width="18" height="8" rx="2" /><path d="M6 14h12v7H6z" /></svg>
             Imprimir {{ (int) $config['remision_copias'] }} copias
         </a>
@@ -55,7 +55,7 @@
             <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="M7 10l5 5 5-5" /><path d="M4 19h16" /></svg>
             Descargar PDF
         </a>
-        <a class="btn pri grande" href="{{ route('remisiones.create') }}">+ Nueva remisión</a>
+        <a class="btn pri grande solo-escritorio" href="{{ route('remisiones.create') }}">+ Nueva remisión</a>
         @if (auth()->user()->isAdmin() && ! $remision->estaAnulada())
             <button type="button" class="btn grande" style="color: var(--bad); border-color: var(--bad)" x-data @click="$dispatch('open-modal', 'anular')">Anular remisión</button>
         @endif

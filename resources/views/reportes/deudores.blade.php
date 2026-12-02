@@ -16,7 +16,7 @@
 
     @include('reportes.partials.pestanas', ['activa' => 'deudores'])
 
-    <div class="g g4 mb-5" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
+    <div class="g g4 kpis mb-5" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
         <x-kpi etiqueta="Por cobrar" :valor="Formato::dinero($deudores->sum('deuda'))" color="var(--bad)">
             {{ $deudores->count() }} comprador(es) deben
         </x-kpi>

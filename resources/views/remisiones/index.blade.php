@@ -15,7 +15,7 @@
             <x-slot name="acciones">
                 <button type="button" class="btn" @click="abrir('excel')">Exportar Excel</button>
                 <button type="button" class="btn" @click="abrir('pdf')">Exportar PDF</button>
-                <a class="btn acento" href="{{ route('remisiones.create') }}">+ Nueva remisión</a>
+                <a class="btn acento solo-escritorio" href="{{ route('remisiones.create') }}">+ Nueva remisión</a>
             </x-slot>
         </x-encabezado>
 
@@ -29,11 +29,11 @@
 
                 <form id="filtro-remisiones" method="GET" action="{{ route('remisiones.index') }}" class="grid gap-3" x-data="filtroEnVivo" role="search">
                     <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-                        <div class="field">
+                        <div class="field filtro-extra" :class="{ abierto: filtros }">
                             <label for="desde">Desde</label>
                             <input id="desde" type="date" name="desde" class="inp" value="{{ $filtro->desde->toDateString() }}">
                         </div>
-                        <div class="field">
+                        <div class="field filtro-extra" :class="{ abierto: filtros }">
                             <label for="hasta">Hasta</label>
                             <input id="hasta" type="date" name="hasta" class="inp" value="{{ $filtro->hasta->toDateString() }}">
                         </div>
@@ -89,7 +89,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" class="btn sm" @click="filtros = ! filtros" x-text="filtros ? 'Menos filtros' : 'Más filtros (frente, material, pago…)'"></button>
+                        <button type="button" class="btn sm" @click="filtros = ! filtros" x-text="filtros ? 'Menos filtros' : 'Más filtros'"></button>
                         <a href="{{ route('remisiones.index') }}" class="btn sm">Limpiar filtros</a>
                         <span class="muted text-[13px]" x-show="cargando" x-cloak>Buscando…</span>
                     </div>
@@ -158,7 +158,7 @@
             </form>
         </x-modal>
 
-        <div class="g g4 mb-5" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))" data-vivo="totales">
+        <div class="g g4 kpis mb-5" style="grid-template-columns: repeat(auto-fit, minmax(180px, 1fr))" data-vivo="totales">
             <x-kpi etiqueta="Remisiones" :valor="Formato::numero($totales['remisiones'])" color="var(--navy)">{{ $filtro->descripcion() }}</x-kpi>
             <x-kpi etiqueta="Material despachado" color="var(--brown)">
                 <x-slot name="valor">{{ Formato::m3($totales['m3']) }} <small>m³</small></x-slot>

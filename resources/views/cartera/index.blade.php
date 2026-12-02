@@ -12,7 +12,7 @@
         </x-slot>
     </x-encabezado>
 
-    <div class="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div class="kpis mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <a href="{{ route('cartera.index') }}" @class(['kp block', 'ring-2 ring-navy' => ! $esAnticipos]) style="--c: var(--bad)">
             <div class="l">Por cobrar</div>
             <div class="v">{{ Formato::dinero($totalDeuda) }}</div>
