@@ -19,7 +19,7 @@
             </x-slot>
         </x-encabezado>
 
-        <section class="card mb-5" x-data="{ filtros: {{ $filtro->materialId || $filtro->vendedorId || $filtro->formaPago || $filtro->incluirAnuladas ? 'true' : 'false' }} }">
+        <section class="card mb-5" x-data="{ filtros: {{ $filtro->frenteId || $filtro->materialId || $filtro->vendedorId || $filtro->formaPago || $filtro->incluirAnuladas ? 'true' : 'false' }} }">
             <div class="pd grid gap-4">
                 <div class="pills" data-vivo="atajos">
                     @foreach (FiltroRemisiones::PRESETS as $clave => $texto)
@@ -44,6 +44,15 @@
                     </div>
 
                     <div class="grid grid-cols-1 gap-3 md:grid-cols-4" x-show="filtros" x-cloak>
+                        <div class="field">
+                            <label for="frente">Frente de trabajo</label>
+                            <select id="frente" name="frente" class="inp">
+                                <option value="">Toda la empresa</option>
+                                @foreach ($frentes as $f)
+                                    <option value="{{ $f->id }}" @selected($filtro->frenteId === $f->id)>{{ $f->nombre }}</option>
+                                @endforeach
+                            </select>
+                        </div>
                         <div class="field">
                             <label for="material">Material</label>
                             <select id="material" name="material" class="inp">
@@ -80,7 +89,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" class="btn sm" @click="filtros = ! filtros" x-text="filtros ? 'Menos filtros' : 'Más filtros (material, pago{{ $esAdmin ? ', vendedor' : '' }})'"></button>
+                        <button type="button" class="btn sm" @click="filtros = ! filtros" x-text="filtros ? 'Menos filtros' : 'Más filtros (frente, material, pago…)'"></button>
                         <a href="{{ route('remisiones.index') }}" class="btn sm">Limpiar filtros</a>
                         <span class="muted text-[13px]" x-show="cargando" x-cloak>Buscando…</span>
                     </div>
@@ -178,6 +187,7 @@
                             <tr class="lk" onclick="window.location='{{ $url }}'" @style(['opacity: .55' => $remision->estaAnulada()])>
                                 <td class="mono" data-label="Remisión">
                                     <a href="{{ $url }}" class="font-medium" style="color: var(--navy)">{{ $remision->numeroFormateado() }}</a>
+                                    <x-tag-frente :frente="$remision->frente" />
                                     @if ($remision->estaAnulada())<span class="tag c ml-1">Anulada</span>@endif
                                 </td>
                                 <td class="whitespace-nowrap" data-label="Fecha">{{ Formato::fechaCorta($remision->emitida_en) }} <span class="mono muted text-[12px]">{{ $remision->emitida_en->format('H:i') }}</span></td>

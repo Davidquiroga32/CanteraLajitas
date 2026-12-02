@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\FormaPago;
 use App\Enums\Rol;
 use App\Models\Comprador;
+use App\Models\Frente;
 use App\Models\Material;
 use App\Models\User;
 use App\Services\CarteraService;
@@ -40,6 +41,7 @@ class DemoVentasSeeder extends Seeder
         $admin = User::query()->where('role', Rol::Admin)->firstOrFail();
         $vendedores = User::query()->where('role', Rol::Vendedor)->get()->values();
         $compradores = Comprador::query()->orderBy('id')->get()->values();
+        $frentes = Frente::query()->activos()->pluck('id')->values();
 
         $conAnticipo = $compradores->filter(fn (Comprador $c): bool => in_array($c->documento, ['901.220.664-9', '900.412.118-3'], true))->values();
         $comunidad = $compradores->firstWhere('documento', '822.007.551-0');
@@ -61,6 +63,7 @@ class DemoVentasSeeder extends Seeder
 
                 $datos = [
                     'comprador_id' => $comprador->id,
+                    'frente_id' => $frentes[mt_rand(0, $frentes->count() - 1)],
                     'conductor' => self::CONDUCTORES[mt_rand(0, count(self::CONDUCTORES) - 1)],
                     'placa' => $this->placa(),
                     'maquina' => self::MAQUINAS[mt_rand(0, count(self::MAQUINAS) - 1)],

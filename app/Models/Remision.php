@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Table('remisiones')]
 #[Fillable([
-    'numero', 'emitida_en', 'comprador_id', 'vendedor_id', 'conductor', 'placa', 'maquina',
+    'numero', 'frente_id', 'emitida_en', 'comprador_id', 'vendedor_id', 'conductor', 'placa', 'maquina',
     'destino', 'forma_pago', 'observaciones', 'subtotal', 'retefuente', 'reteica', 'total',
     'diferencia_forma_pago', 'diferencia_valor', 'estado',
     'anulada_en', 'anulada_por_id', 'motivo_anulacion',
@@ -59,7 +59,15 @@ class Remision extends Model
      */
     public function comprador(): BelongsTo
     {
-        return $this->belongsTo(Comprador::class);
+        return $this->belongsTo(Comprador::class)->withTrashed();
+    }
+
+    /**
+     * @return BelongsTo<Frente, $this>
+     */
+    public function frente(): BelongsTo
+    {
+        return $this->belongsTo(Frente::class);
     }
 
     /**
@@ -102,6 +110,14 @@ class Remision extends Model
         return str_pad((string) $this->numero, 6, '0', STR_PAD_LEFT);
     }
 
+    /**
+     * Número con su frente, porque cada frente tiene su propia numeración: "000123 · La Vaca".
+     */
+    public function referencia(): string
+    {
+        return $this->numeroFormateado().($this->frente ? ' · '.$this->frente->nombreCorto() : '');
+    }
+
     public function estaAnulada(): bool
     {
         return $this->estado === EstadoRemision::Anulada;
@@ -136,6 +152,19 @@ class Remision extends Model
     {
         if (! $user->isAdmin()) {
             $query->whereBelongsTo($user, 'vendedor');
+        }
+    }
+
+    /**
+     * Remisiones de un frente de trabajo; sin frente, las de toda la empresa.
+     *
+     * @param  Builder<Remision>  $query
+     */
+    #[Scope]
+    protected function delFrente(Builder $query, ?Frente $frente): void
+    {
+        if ($frente) {
+            $query->where($query->qualifyColumn('frente_id'), $frente->id);
         }
     }
 }

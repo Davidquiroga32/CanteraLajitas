@@ -89,8 +89,8 @@ class TextoAuditoria
                 ? 'Intentó entrar con un usuario desactivado ('.($d['correo'] ?? '').')'
                 : 'Intento de ingreso fallido con el correo '.($d['correo'] ?? ''),
             'sesion.bloqueo' => 'Ingreso bloqueado por muchos intentos con el correo '.($d['correo'] ?? ''),
-            'remision.emitida' => 'Emitió la remisión '.self::numero($d['numero'] ?? null).' por '.Formato::dinero($d['total'] ?? 0),
-            'remision.anulada' => 'Anuló la remisión '.self::numero($d['numero'] ?? null).'. Motivo: '.($d['motivo'] ?? '—'),
+            'remision.emitida' => 'Emitió la remisión '.self::numero($d['numero'] ?? null).self::frente($registro).' por '.Formato::dinero($d['total'] ?? 0),
+            'remision.anulada' => 'Anuló la remisión '.self::numero($d['numero'] ?? null).self::frente($registro).'. Motivo: '.($d['motivo'] ?? '—'),
             'cartera.abono' => 'Registró un abono de '.Formato::dinero($d['valor'] ?? 0).self::medio($d).' de '.$objeto,
             'cartera.anticipo' => 'Registró un anticipo de '.Formato::dinero($d['valor'] ?? 0).self::medio($d).' de '.$objeto,
             'material.creado' => 'Creó el material '.$objeto.' a '.Formato::dinero($d['precio_m3'] ?? 0).' por '.$unidad,
@@ -98,6 +98,8 @@ class TextoAuditoria
             'material.stock' => 'Ajustó el stock de '.$objeto.': '.Formato::m3($d['antes'] ?? 0).' → '.Formato::m3($d['despues'] ?? 0).' '.$unidad.(filled($d['nota'] ?? null) ? ' ('.$d['nota'].')' : ''),
             'comprador.creado' => 'Creó el comprador '.$objeto,
             'comprador.editado' => 'Editó el comprador '.$objeto.': '.self::cambios($d),
+            'comprador.eliminado' => 'Eliminó al comprador '.$objeto.(($d['definitivo'] ?? false) ? ' (no tenía historial: se borró del todo)' : ' (se conservan sus remisiones y pagos)'),
+            'comprador.restaurado' => 'Restauró al comprador '.$objeto.(($d['por_remision'] ?? false) ? ' al hacerle una remisión nueva' : ''),
             'usuario.creado' => 'Creó el usuario '.$objeto.self::rol($d['role'] ?? null),
             'usuario.editado' => 'Editó el usuario '.$objeto.': '.self::cambios($d),
             'usuario.contrasena' => 'Asignó una contraseña nueva a '.$objeto.' y cerró sus sesiones abiertas',
@@ -129,11 +131,22 @@ class TextoAuditoria
     private static function nombreDe(Auditoria $registro): string
     {
         return match (true) {
-            $registro->auditable instanceof Remision => $registro->auditable->numeroFormateado(),
+            $registro->auditable instanceof Remision => $registro->auditable->referencia(),
             $registro->auditable instanceof Comprador, $registro->auditable instanceof Material => $registro->auditable->nombre,
             $registro->auditable instanceof User => $registro->auditable->name,
             default => (string) ($registro->datos['name'] ?? $registro->datos['nombre'] ?? '—'),
         };
+    }
+
+    /**
+     * " de Mina La Vaca": el frente de la remisión (guardado al emitir o, en registros
+     * anteriores, el de la remisión misma).
+     */
+    private static function frente(Auditoria $registro): string
+    {
+        $nombre = $registro->datos['frente'] ?? ($registro->auditable instanceof Remision ? $registro->auditable->frente?->nombre : null);
+
+        return $nombre ? ' de '.$nombre : '';
     }
 
     private static function numero(mixed $numero): string

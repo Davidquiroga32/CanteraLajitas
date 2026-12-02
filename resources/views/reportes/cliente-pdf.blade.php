@@ -39,7 +39,7 @@
         <tbody>
             @forelse ($reporte['remisiones'] as $r)
                 <tr>
-                    <td>{{ $r->numeroFormateado() }}</td>
+                    <td>{{ $r->referencia() }}</td>
                     <td>{{ $r->emitida_en->format('d/m/Y H:i') }}</td>
                     <td>{{ $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' '.$l->material->simbolo())->implode(', ') }}</td>
                     <td>{{ $r->placa }}</td>

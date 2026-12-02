@@ -72,7 +72,7 @@
                                     <td class="principal">{{ $m->tipo->label() }}</td>
                                     <td data-label="Detalle">
                                         @if ($m->remision)
-                                            <a class="mono underline" style="color: var(--navy)" href="{{ route('remisiones.show', $m->remision) }}">{{ $m->remision->numeroFormateado() }}</a>
+                                            <a class="mono underline" style="color: var(--navy)" href="{{ route('remisiones.show', $m->remision) }}">{{ $m->remision->referencia() }}</a>
                                         @endif
                                         {{ $m->medio_pago?->label() }}
                                         <span class="muted">{{ $m->nota }}</span>

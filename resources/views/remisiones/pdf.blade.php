@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="utf-8">
-    <title>Remisión {{ $remision->numeroFormateado() }}</title>
+    <title>Remisión {{ $remision->referencia() }}</title>
     @include('remisiones.partials.estilos-documento')
     <style>
         @page { margin: 0; }

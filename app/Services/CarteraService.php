@@ -109,7 +109,7 @@ class CarteraService
 
         return $comprador->movimientosCartera()
             ->where('cuenta', $cuenta)
-            ->with(['remision', 'user'])
+            ->with(['remision.frente', 'user'])
             ->orderBy('registrado_en')
             ->orderBy('id')
             ->get()

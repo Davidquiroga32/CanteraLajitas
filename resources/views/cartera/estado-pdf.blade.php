@@ -39,7 +39,7 @@
                     <tr>
                         <td>{{ $m->registrado_en->format('d/m/Y') }}</td>
                         <td>{{ $m->tipo->label() }}</td>
-                        <td>{{ $m->remision?->numeroFormateado() }}</td>
+                        <td>{{ $m->remision?->referencia() }}</td>
                         <td>{{ trim(($m->medio_pago?->label() ?? '').' '.($m->nota ?? '')) }}</td>
                         <td class="der">{{ $m->valor > 0 ? Formato::dinero($m->valor) : '' }}</td>
                         <td class="der">{{ $m->valor < 0 ? Formato::dinero(-$m->valor) : '' }}</td>

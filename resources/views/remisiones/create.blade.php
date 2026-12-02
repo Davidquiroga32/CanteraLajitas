@@ -36,9 +36,11 @@
             'deuda' => 0,
             'anticipo' => 0,
         ] : null),
+        'frentes' => $frentes->map(fn ($f) => ['id' => $f->id, 'nombre' => $f->nombre, 'siguiente' => str_pad((string) $siguientes[$f->id], 6, '0', STR_PAD_LEFT)])->values(),
         'donaciones' => ['tope' => $donaciones->tope, 'donado' => $donaciones->donado],
         'lineas' => collect(old('lineas', []))->map(fn ($l) => ['material_id' => (string) ($l['material_id'] ?? ''), 'cantidad_m3' => (string) ($l['cantidad_m3'] ?? '')])->values(),
         'valores' => [
+            'frente_id' => (string) old('frente_id', ''),
             'conductor' => old('conductor', ''),
             'placa' => old('placa', ''),
             'maquina' => old('maquina', ''),
@@ -61,8 +63,8 @@
     <x-slot name="titulo">Nueva remisión</x-slot>
 
     <div x-data="nuevaRemision(@js($config))">
-        <x-encabezado ceja="Remisión N° {{ str_pad((string) $siguienteNumero, 6, '0', STR_PAD_LEFT) }}"
-                      subtitulo="Llena los cuatro pasos. Todos los campos son obligatorios. A la derecha (o abajo en el celular) ves cómo queda la remisión.">
+        <x-encabezado ceja="Remisión nueva"
+                      subtitulo="Llena los cinco pasos. Todos los campos son obligatorios. A la derecha (o abajo en el celular) ves cómo queda la remisión.">
             Nueva <em>remisión</em>
         </x-encabezado>
 
@@ -90,10 +92,23 @@
             @csrf
             <div class="nv-grid">
                 <div class="grid gap-5">
-                    {{-- 1. Comprador --}}
+                    {{-- 1. Frente de trabajo: define el título minero y la licencia que salen impresos --}}
                     <section class="card">
                         <div class="pd">
-                            <div class="paso"><span class="n">1</span><h2>Comprador</h2></div>
+                            <div class="paso"><span class="n">1</span><h2>Frente de trabajo</h2></div>
+                            <p class="muted mb-3 text-[14px]">¿De qué mina sale el material? Cambia los datos legales de la remisión impresa.</p>
+                            <div class="pagos frentes" :class="falta('frente') && 'rounded-xl p-1 con-error'">
+                                @foreach ($frentes as $frente)
+                                    <label><input type="radio" name="frente_id" value="{{ $frente->id }}" x-model="frente_id" @change="quitarFaltante('frente')"> {{ $frente->nombre }}<small class="mt-1 block text-[12.5px] font-normal opacity-80">Sigue la N° {{ str_pad((string) $siguientes[$frente->id], 6, '0', STR_PAD_LEFT) }}</small></label>
+                                @endforeach
+                            </div>
+                        </div>
+                    </section>
+
+                    {{-- 2. Comprador --}}
+                    <section class="card">
+                        <div class="pd">
+                            <div class="paso"><span class="n">2</span><h2>Comprador</h2></div>
 
                             <template x-if="compradorElegido">
                                 <div class="elegido">
@@ -160,10 +175,10 @@
                         </div>
                     </section>
 
-                    {{-- 2. Materiales --}}
+                    {{-- 3. Materiales --}}
                     <section class="card">
                         <div class="pd">
-                            <div class="paso"><span class="n">2</span><h2>Materiales</h2></div>
+                            <div class="paso"><span class="n">3</span><h2>Materiales</h2></div>
 
                             <template x-for="(linea, i) in lineas" :key="i">
                                 <div class="ln">
@@ -201,10 +216,10 @@
                         </div>
                     </section>
 
-                    {{-- 3. Despacho --}}
+                    {{-- 4. Despacho --}}
                     <section class="card">
                         <div class="pd">
-                            <div class="paso"><span class="n">3</span><h2>Despacho</h2></div>
+                            <div class="paso"><span class="n">4</span><h2>Despacho</h2></div>
                             <div class="grid gap-4">
                                 <div class="f2">
                                     <div class="field">
@@ -236,10 +251,10 @@
                         </div>
                     </section>
 
-                    {{-- 4. Pago --}}
+                    {{-- 5. Pago --}}
                     <section class="card">
                         <div class="pd">
-                            <div class="paso"><span class="n">4</span><h2>Forma de pago</h2></div>
+                            <div class="paso"><span class="n">5</span><h2>Forma de pago</h2></div>
                             <div class="pagos" :class="falta('forma_pago') && 'rounded-xl p-1 con-error'">
                                 @foreach ($pagos as $valor => $texto)
                                     <label><input type="radio" name="forma_pago" value="{{ $valor }}" x-model="forma_pago" @change="quitarFaltante('forma_pago')"> {{ $texto }}</label>
@@ -300,7 +315,7 @@
                     <div class="previa-movil">
                         <button type="button" class="btn w-full" @click="verPrevia = ! verPrevia" x-text="verPrevia ? 'Ocultar vista previa' : 'Ver cómo queda la remisión'"></button>
                         <div class="mt-3" x-show="verPrevia" x-cloak>
-                            @include('remisiones.partials.previa', ['numero' => $siguienteNumero])
+                            @include('remisiones.partials.previa')
                         </div>
                     </div>
 
@@ -318,7 +333,7 @@
                 {{-- Vista previa en escritorio --}}
                 <div class="previa-escritorio sticky top-5">
                     <div class="mono muted mb-2 text-[11px] tracking-[0.14em]">VISTA PREVIA DE LA REMISIÓN</div>
-                    @include('remisiones.partials.previa', ['numero' => $siguienteNumero])
+                    @include('remisiones.partials.previa')
                 </div>
             </div>
         </form>

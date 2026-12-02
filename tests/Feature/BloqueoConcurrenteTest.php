@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\FormaPago;
 use App\Models\Comprador;
+use App\Models\Frente;
 use App\Models\Material;
 use App\Models\MovimientoCartera;
 use App\Models\User;
@@ -58,6 +59,7 @@ class BloqueoConcurrenteTest extends TestCase
 
         $this->esperaElBloqueo(fn () => app(RemisionService::class)->emitir(User::factory()->create(), [
             'comprador_id' => $this->comprador->id,
+            'frente_id' => Frente::query()->value('id'),
             'conductor' => 'Carlos Piñeros',
             'placa' => 'FBI713',
             'maquina' => '938 G',

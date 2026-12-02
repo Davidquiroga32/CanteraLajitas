@@ -1,15 +1,17 @@
 {{-- Vista previa en vivo (Alpine). Usa el estado de nuevaRemision. --}}
 <div class="hoja">
     <div class="flex items-start justify-between gap-3">
-        <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas S.A.S." class="h-auto w-[78px]" width="78" height="73">
+        <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas SAS" class="h-auto w-[78px]" width="78" height="73">
         <div class="text-right">
             <div class="mono muted text-[10px] tracking-[0.14em]">REMISIÓN DE COMPRA</div>
-            <div class="mono text-[20px] font-semibold" style="color: var(--bad)">{{ str_pad((string) $numero, 6, '0', STR_PAD_LEFT) }}</div>
+            <div class="mono text-[20px] font-semibold" style="color: var(--bad)" x-text="frenteElegido ? frenteElegido.siguiente : '——————'"></div>
+            <div class="muted text-[11.5px]" x-text="frenteElegido ? frenteElegido.nombre : 'Elige el frente'"></div>
             <div class="muted text-[11.5px]">{{ now()->format('d/m/Y') }} · provisional</div>
         </div>
     </div>
 
     <div class="mt-3">
+        <div class="fila"><span>Frente</span><span :class="! frenteElegido && 'pend'" x-text="frenteElegido ? frenteElegido.nombre : 'Pendiente…'"></span></div>
         <div class="fila"><span>Cliente</span><span :class="! comprador.nombre && 'pend'" x-text="comprador.nombre || 'Pendiente…'"></span></div>
         <div class="fila"><span>NIT / CC</span><span :class="! comprador.documento && 'pend'" x-text="comprador.documento ? comprador.tipo_documento + ' ' + comprador.documento : 'Pendiente…'"></span></div>
         <div class="fila"><span>Conductor</span><span :class="! conductor && 'pend'" x-text="conductor || 'Pendiente…'"></span></div>

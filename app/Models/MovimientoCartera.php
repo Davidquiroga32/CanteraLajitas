@@ -38,7 +38,7 @@ class MovimientoCartera extends Model
      */
     public function comprador(): BelongsTo
     {
-        return $this->belongsTo(Comprador::class);
+        return $this->belongsTo(Comprador::class)->withTrashed();
     }
 
     /**

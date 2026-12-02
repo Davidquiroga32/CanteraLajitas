@@ -7,6 +7,7 @@ use App\Enums\EstadoRemision;
 use App\Enums\FormaPago;
 use App\Enums\TipoMovimiento;
 use App\Models\Comprador;
+use App\Models\Frente;
 use App\Models\Material;
 use App\Models\Remision;
 use App\Models\RemisionLinea;
@@ -41,18 +42,19 @@ class ReporteService
      *     materiales: Collection<int, array{material: Material, m3: float, valor: int, porcentaje: float}>,
      *     vendedores: Collection<int, array{vendedor: User, remisiones: int, m3: float, valor: int, porcentaje: float}>,
      *     formas_pago: Collection<int, array{forma: FormaPago, remisiones: int, valor: int, porcentaje: float}>,
+     *     frentes: Collection<int, array{frente: Frente, remisiones: int, valor: int, porcentaje: float}>,
      * }
      */
-    public function general(RangoFechas $rango): array
+    public function general(RangoFechas $rango, ?Frente $frente = null): array
     {
-        $ventas = $this->ventas($rango);
+        $ventas = $this->ventas($rango, $frente);
         $valor = (int) (clone $ventas)->sum('total');
         $remisiones = (clone $ventas)->count();
 
         $anterior = $rango->anterior();
-        $valorAnterior = (int) $this->ventas($anterior)->sum('total');
+        $valorAnterior = (int) $this->ventas($anterior, $frente)->sum('total');
 
-        $donaciones = $this->emitidas($rango)->where('forma_pago', FormaPago::Donacion);
+        $donaciones = $this->emitidas($rango, $frente)->where('forma_pago', FormaPago::Donacion);
         $agrupacion = $rango->dias() > self::DIAS_MAXIMOS_POR_DIA ? 'semana' : 'dia';
 
         return [
@@ -64,7 +66,7 @@ class ReporteService
             ],
             'anterior' => [
                 'valor' => $valorAnterior,
-                'remisiones' => $this->ventas($anterior)->count(),
+                'remisiones' => $this->ventas($anterior, $frente)->count(),
                 'variacion' => $valorAnterior ? round(($valor - $valorAnterior) / $valorAnterior * 100, 1) : null,
                 'rango' => $anterior,
             ],
@@ -73,13 +75,14 @@ class ReporteService
                 'remisiones' => (clone $donaciones)->count(),
                 'm3' => $this->m3($donaciones),
             ],
-            'anuladas' => Remision::query()->whereBetween('emitida_en', $rango->limites())->where('estado', EstadoRemision::Anulada)->count(),
+            'anuladas' => Remision::query()->delFrente($frente)->whereBetween('emitida_en', $rango->limites())->where('estado', EstadoRemision::Anulada)->count(),
             'retenciones' => (int) (clone $ventas)->sum('retefuente') + (int) (clone $ventas)->sum('reteica'),
             'agrupacion' => $agrupacion,
-            'serie' => $this->serie($rango, $agrupacion),
+            'serie' => $this->serie($rango, $agrupacion, $frente),
             'materiales' => $this->porMaterial($ventas),
             'vendedores' => $this->porVendedor($ventas, $valor),
             'formas_pago' => $this->porFormaPago($ventas, $valor),
+            'frentes' => $this->porFrente($ventas, $valor),
         ];
     }
 
@@ -105,7 +108,7 @@ class ReporteService
         return [
             'remisiones' => $this->emitidas($rango)
                 ->whereBelongsTo($comprador)
-                ->with(['lineas.material', 'vendedor'])
+                ->with(['frente', 'lineas.material', 'vendedor'])
                 ->latest('emitida_en')
                 ->latest('id')
                 ->get(),
@@ -166,17 +169,17 @@ class ReporteService
     /**
      * @return Builder<Remision>
      */
-    private function emitidas(RangoFechas $rango): Builder
+    private function emitidas(RangoFechas $rango, ?Frente $frente = null): Builder
     {
-        return Remision::query()->emitidas()->whereBetween('emitida_en', $rango->limites());
+        return Remision::query()->emitidas()->delFrente($frente)->whereBetween('emitida_en', $rango->limites());
     }
 
     /**
      * @return Builder<Remision>
      */
-    private function ventas(RangoFechas $rango): Builder
+    private function ventas(RangoFechas $rango, ?Frente $frente = null): Builder
     {
-        return $this->emitidas($rango)->where('forma_pago', '!=', FormaPago::Donacion);
+        return $this->emitidas($rango, $frente)->where('forma_pago', '!=', FormaPago::Donacion);
     }
 
     /**
@@ -193,9 +196,9 @@ class ReporteService
      * @param  'dia'|'semana'  $agrupacion
      * @return list<array{etiqueta: string, desde: CarbonImmutable, hasta: CarbonImmutable, valor: int, remisiones: int, detalle: string}>
      */
-    private function serie(RangoFechas $rango, string $agrupacion): array
+    private function serie(RangoFechas $rango, string $agrupacion, ?Frente $frente = null): array
     {
-        $porDia = $this->ventas($rango)
+        $porDia = $this->ventas($rango, $frente)
             ->selectRaw('date(emitida_en) as dia, sum(total) as valor, count(*) as remisiones')
             ->groupByRaw('date(emitida_en)')
             ->toBase()
@@ -307,6 +310,35 @@ class ReporteService
                 'remisiones' => (int) ($filas[$forma->value]->remisiones ?? 0),
                 'valor' => (int) ($filas[$forma->value]->valor ?? 0),
                 'porcentaje' => $total ? round((int) ($filas[$forma->value]->valor ?? 0) / $total * 100, 1) : 0.0,
+            ])
+            ->values();
+    }
+
+    /**
+     * Ventas de cada frente de trabajo (todos los frentes, aunque no tengan ventas).
+     *
+     * @param  Builder<Remision>  $ventas
+     * @return Collection<int, array{frente: Frente, remisiones: int, valor: int, porcentaje: float}>
+     */
+    private function porFrente(Builder $ventas, int $total): Collection
+    {
+        $filas = (clone $ventas)
+            ->selectRaw('frente_id, count(*) as remisiones, sum(total) as valor')
+            ->groupBy('frente_id')
+            ->toBase()
+            ->get()
+            ->keyBy('frente_id');
+
+        return Frente::query()
+            ->orderBy('orden')
+            ->orderBy('nombre')
+            ->get()
+            ->filter(fn (Frente $frente): bool => $frente->activo || $filas->has($frente->id))
+            ->map(fn (Frente $frente): array => [
+                'frente' => $frente,
+                'remisiones' => (int) ($filas[$frente->id]->remisiones ?? 0),
+                'valor' => (int) ($filas[$frente->id]->valor ?? 0),
+                'porcentaje' => $total ? round((int) ($filas[$frente->id]->valor ?? 0) / $total * 100, 1) : 0.0,
             ])
             ->values();
     }

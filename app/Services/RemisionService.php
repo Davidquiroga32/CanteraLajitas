@@ -9,6 +9,7 @@ use App\Enums\TipoMovimiento;
 use App\Models\Auditoria;
 use App\Models\Comprador;
 use App\Models\Configuracion;
+use App\Models\Frente;
 use App\Models\Material;
 use App\Models\Remision;
 use App\Models\User;
@@ -29,6 +30,7 @@ class RemisionService
      * de cada línea es el precio vigente del material.
      *
      * @param  array{
+     *     frente_id: int|string,
      *     comprador_id?: int|null,
      *     comprador?: array{nombre: string, tipo_documento: string, documento: string, ciudad?: string|null, retefuente?: bool, reteica?: bool},
      *     conductor: string,
@@ -47,6 +49,9 @@ class RemisionService
     public function emitir(User $vendedor, array $datos, ?CarbonInterface $emitidaEn = null): Remision
     {
         return DB::transaction(function () use ($vendedor, $datos, $emitidaEn): Remision {
+            // Bloquea el frente hasta terminar: dos remisiones del mismo frente al mismo
+            // tiempo esperan su turno y no pueden salir con el mismo número.
+            $frente = Frente::query()->lockForUpdate()->findOrFail($datos['frente_id']);
             $comprador = $this->resolverComprador($datos);
             $formaPago = $datos['forma_pago'] instanceof FormaPago ? $datos['forma_pago'] : FormaPago::from($datos['forma_pago']);
 
@@ -81,7 +86,8 @@ class RemisionService
                 : [null, 0];
 
             $remision = Remision::query()->create([
-                'numero' => $this->siguienteNumero(),
+                'numero' => $this->siguienteNumero($frente),
+                'frente_id' => $frente->id,
                 'emitida_en' => $emitidaEn ?? now(),
                 'comprador_id' => $comprador->id,
                 'vendedor_id' => $vendedor->id,
@@ -108,9 +114,9 @@ class RemisionService
 
             $this->registrarEfectoEnCartera($remision, $vendedor, $emitidaEn);
 
-            Auditoria::registrar('remision.emitida', $remision, ['numero' => $remision->numero, 'total' => $total]);
+            Auditoria::registrar('remision.emitida', $remision, ['numero' => $remision->numero, 'frente' => $frente->nombre, 'total' => $total]);
 
-            return $remision->load(['lineas.material', 'comprador', 'vendedor']);
+            return $remision->load(['frente', 'lineas.material', 'comprador', 'vendedor']);
         });
     }
 
@@ -138,7 +144,7 @@ class RemisionService
                     'cuenta' => $movimiento->cuenta,
                     'tipo' => TipoMovimiento::ReversoAnulacion,
                     'valor' => -$movimiento->valor,
-                    'nota' => 'Anulación remisión '.$remision->numeroFormateado(),
+                    'nota' => 'Anulación remisión '.$remision->referencia(),
                     'user_id' => $usuario->id,
                     'registrado_en' => now(),
                 ]);
@@ -151,19 +157,19 @@ class RemisionService
                 'motivo_anulacion' => $motivo,
             ]);
 
-            Auditoria::registrar('remision.anulada', $remision, ['numero' => $remision->numero, 'motivo' => $motivo]);
+            Auditoria::registrar('remision.anulada', $remision, ['numero' => $remision->numero, 'frente' => $remision->frente?->nombre, 'motivo' => $motivo]);
 
             return $remision;
         });
     }
 
     /**
-     * Siguiente número consecutivo. Empieza en el número configurado
-     * (continuación del talonario físico).
+     * Siguiente número consecutivo del frente de trabajo: cada frente lleva su
+     * propia numeración, que empieza en el número configurado.
      */
-    public function siguienteNumero(): int
+    public function siguienteNumero(Frente $frente): int
     {
-        $ultimo = Remision::query()->lockForUpdate()->max('numero');
+        $ultimo = Remision::query()->whereBelongsTo($frente)->lockForUpdate()->max('numero');
         $inicial = (int) Configuracion::valor('remision_numero_inicial');
 
         return $ultimo ? max($ultimo + 1, $inicial) : $inicial;
@@ -181,6 +187,17 @@ class RemisionService
         }
 
         $nuevo = $datos['comprador'];
+
+        // Si el documento es de un comprador eliminado, vuelve a comprar: se restaura
+        // con su historial en vez de chocar con el documento repetido.
+        $eliminado = Comprador::onlyTrashed()->where('documento', trim($nuevo['documento']))->first();
+
+        if ($eliminado) {
+            $eliminado->restore();
+            Auditoria::registrar('comprador.restaurado', $eliminado, ['nombre' => $eliminado->nombre, 'por_remision' => true]);
+
+            return $eliminado;
+        }
 
         return Comprador::query()->firstOrCreate(
             ['documento' => trim($nuevo['documento'])],
@@ -277,7 +294,7 @@ class RemisionService
 
         $base = [
             'comprador_id' => $remision->comprador_id,
-            'nota' => 'Remisión '.$remision->numeroFormateado(),
+            'nota' => 'Remisión '.$remision->referencia(),
             'user_id' => $usuario->id,
             'registrado_en' => $fecha ?? now(),
         ];

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EmitirRemisionRequest;
 use App\Models\Comprador;
 use App\Models\Configuracion;
+use App\Models\Frente;
 use App\Models\Material;
 use App\Models\Remision;
 use App\Models\User;
@@ -20,6 +21,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -41,12 +43,13 @@ class RemisionController extends Controller
         return view('remisiones.index', [
             'filtro' => $filtro,
             'remisiones' => $filtro->query()
-                ->with(['comprador', 'vendedor', 'lineas.material'])
+                ->with(['frente', 'comprador', 'vendedor', 'lineas.material'])
                 ->latest('emitida_en')
                 ->latest('id')
                 ->paginate(30)
                 ->withQueryString(),
             'totales' => $filtro->totales(),
+            'frentes' => Frente::query()->orderBy('orden')->orderBy('nombre')->get(['id', 'nombre']),
             'materiales' => Material::query()->orderBy('nombre')->get(['id', 'nombre']),
             'vendedores' => $request->user()->isAdmin() ? User::withTrashed()->orderBy('name')->get(['id', 'name']) : collect(),
         ]);
@@ -55,16 +58,17 @@ class RemisionController extends Controller
     public function exportarExcel(Request $request): BinaryFileResponse
     {
         $filtro = FiltroRemisiones::desdeRequest($request);
-        $remisiones = $filtro->query()->with(['comprador', 'vendedor', 'lineas.material'])->oldest('emitida_en')->oldest('id')->get();
+        $remisiones = $filtro->query()->with(['frente', 'comprador', 'vendedor', 'lineas.material'])->oldest('emitida_en')->oldest('id')->get();
         $totales = $filtro->totales();
 
         return ExcelExport::descargar(
             'remisiones-'.$filtro->desde->format('Ymd').'-'.$filtro->hasta->format('Ymd').'.xlsx',
-            'Remisiones · Cantera Lajitas S.A.S.',
+            'Remisiones · Cantera Lajitas SAS',
             $filtro->descripcion(),
             [
                 ['titulo' => 'Remisión', 'ancho' => 11],
                 ['titulo' => 'Fecha', 'ancho' => 17],
+                ['titulo' => 'Frente', 'ancho' => 22],
                 ['titulo' => 'Comprador', 'ancho' => 34],
                 ['titulo' => 'Documento', 'ancho' => 18],
                 ['titulo' => 'Materiales', 'ancho' => 40],
@@ -79,6 +83,7 @@ class RemisionController extends Controller
             $remisiones->map(fn (Remision $r): array => [
                 $r->numeroFormateado(),
                 $r->emitida_en->format('d/m/Y H:i'),
+                $r->frente?->nombre ?? '',
                 $r->comprador->nombre,
                 $r->comprador->documentoCompleto(),
                 $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' '.$l->material->simbolo())->implode(', '),
@@ -90,7 +95,7 @@ class RemisionController extends Controller
                 $r->estado->label(),
                 $r->total,
             ]),
-            ['', '', 'TOTAL ('.$totales['remisiones'].' remisiones, sin donaciones ni anuladas)', '', '', $totales['m3'], '', '', '', '', '', $totales['valor']],
+            ['', '', '', 'TOTAL ('.$totales['remisiones'].' remisiones, sin donaciones ni anuladas)', '', '', $totales['m3'], '', '', '', '', '', $totales['valor']],
         );
     }
 
@@ -100,7 +105,7 @@ class RemisionController extends Controller
 
         return Pdf::loadView('remisiones.listado-pdf', [
             'filtro' => $filtro,
-            'remisiones' => $filtro->query()->with(['comprador', 'vendedor', 'lineas.material'])->oldest('emitida_en')->oldest('id')->get(),
+            'remisiones' => $filtro->query()->with(['frente', 'comprador', 'vendedor', 'lineas.material'])->oldest('emitida_en')->oldest('id')->get(),
             'totales' => $filtro->totales(),
         ])->setPaper('letter', 'landscape')->download('remisiones-'.$filtro->desde->format('Ymd').'-'.$filtro->hasta->format('Ymd').'.pdf');
     }
@@ -123,7 +128,7 @@ class RemisionController extends Controller
             throw $e->errorBag('anular');
         }
 
-        return to_route('remisiones.show', $remision)->with('ok', 'Remisión '.$remision->numeroFormateado().' anulada. Se devolvió el stock y se ajustó la cartera.');
+        return to_route('remisiones.show', $remision)->with('ok', 'Remisión '.$remision->referencia().' anulada. Se devolvió el stock y se ajustó la cartera.');
     }
 
     /**
@@ -134,10 +139,13 @@ class RemisionController extends Controller
         $compradorId = $request->old('comprador_id') ?? $request->query('comprador');
         $comprador = $compradorId ? Comprador::query()->conSaldos()->find((int) $compradorId) : null;
 
+        $frentes = Frente::query()->activos()->get();
+
         return view('remisiones.create', [
+            'frentes' => $frentes,
             'materiales' => Material::query()->disponiblesParaVenta()->orderBy('nombre')->get(),
             'comprador' => $comprador,
-            'siguienteNumero' => app(RemisionService::class)->siguienteNumero(),
+            'siguientes' => $frentes->mapWithKeys(fn (Frente $frente): array => [$frente->id => app(RemisionService::class)->siguienteNumero($frente)]),
             'maquinas' => Remision::query()->select('maquina')->distinct()->orderBy('maquina')->limit(15)->pluck('maquina'),
             'donaciones' => TopeDonaciones::delMes(),
         ]);
@@ -190,7 +198,7 @@ class RemisionController extends Controller
 
         $pdf = Pdf::loadView('remisiones.pdf', $datos)->setPaper([0, 0, self::ANCHO_TIRILLA_PT, $this->altoTirilla($datos)]);
 
-        return $pdf->download('remision-'.$remision->numeroFormateado().'.pdf');
+        return $pdf->download('remision-'.Str::slug($remision->frente?->nombreCorto() ?? '').'-'.$remision->numeroFormateado().'.pdf');
     }
 
     /**
@@ -253,7 +261,7 @@ class RemisionController extends Controller
 
     private function cargar(Remision $remision): Remision
     {
-        return $remision->load(['lineas.material', 'comprador', 'vendedor', 'anuladaPor']);
+        return $remision->load(['frente', 'lineas.material', 'comprador', 'vendedor', 'anuladaPor']);
     }
 
     /**

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\FormaPago;
 use App\Models\Comprador;
+use App\Models\Frente;
 use App\Models\Material;
 use App\Models\MovimientoCartera;
 use App\Models\Remision;
@@ -25,6 +26,7 @@ class RemisionControllerTest extends TestCase
     {
         return [
             'comprador_id' => $comprador->id,
+            'frente_id' => Frente::query()->value('id'),
             'lineas' => [['material_id' => $material->id, 'cantidad_m3' => '6']],
             'conductor' => 'Carlos Piñeros',
             'placa' => 'fbi 713',
@@ -237,15 +239,23 @@ class RemisionControllerTest extends TestCase
     {
         $vendedor = User::factory()->create(['name' => 'Sebastián Cárdenas', 'cedula' => '1.121.845.330']);
         $comprador = Comprador::factory()->create(['nombre' => 'Consorcio Vial Orinoquía', 'documento' => '901.220.664-9']);
-        $remision = app(RemisionService::class)->emitir($vendedor, $this->datos($comprador, Material::factory()->create(['stock_m3' => 50])));
+        $canteraLajitas = Frente::query()->where('nombre', 'Mina Cantera Lajitas')->sole();
+        $remision = app(RemisionService::class)->emitir($vendedor, $this->datos($comprador, Material::factory()->create(['stock_m3' => 50]), ['frente_id' => $canteraLajitas->id]));
 
         $response = $this->actingAs($vendedor)->get(route('remisiones.imprimir', $remision));
 
         $response->assertOk();
-        $response->assertSee('PLACA IGU-10411');
+        $response->assertSee('CANTERA LAJITAS SAS');
+        $response->assertDontSee('S.A.S.');
+        $response->assertSee('VERSIÓN: 04');
+        $response->assertSee('APROBADO: 05-ENE-2027');
+        $response->assertSee('VÁLIDA SOLO EL '.$remision->emitida_en->format('d/m/Y'));
+        $response->assertSee('MINA CANTERA LAJITAS');
+        $response->assertSee('Placa Minera IGU-10411');
+        $response->assertSee('Lic. Ambiental No. 205');
         $response->assertSee('000001');
         $response->assertDontSee('C.C. 1.121.845.330');
-        $response->assertSeeInOrder(['QUIEN DESPACHA', 'Sebastián Cárdenas', 'CLIENTE', 'Carlos Piñeros']);
+        $response->assertSeeInOrder(['QUIEN DESPACHA', 'Sebastián Cárdenas', 'CLIENTE', 'Consorcio Vial Orinoquía', 'CONDUCTOR', 'Carlos Piñeros']);
         $response->assertSee('901.220.664-9');
         $this->assertSame(1, substr_count($response->getContent(), 'COPIA VENDEDOR'));
         $this->assertSame(2, substr_count($response->getContent(), 'COPIA CLIENTE'));
@@ -260,7 +270,7 @@ class RemisionControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertHeader('content-type', 'application/pdf');
-        $response->assertDownload('remision-000001.pdf');
+        $response->assertDownload('remision-cantera-lajitas-000001.pdf');
         $this->assertMatchesRegularExpression('#/MediaBox \[0\.000 0\.000 226\.772 \d+\.\d+\]#', $response->getContent(), 'Cada copia debe ir en una tirilla de 80 mm de ancho.');
         $this->assertSame(3, preg_match_all('#/Type /Page\b(?!s)#', $response->getContent()));
     }

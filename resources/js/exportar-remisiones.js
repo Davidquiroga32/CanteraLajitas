@@ -26,7 +26,7 @@ const rangos = () => {
     };
 };
 
-const ETIQUETAS = { material: 'Material', pago: 'Pago', vendedor: 'Vendedor' };
+const ETIQUETAS = { frente: 'Frente', material: 'Material', pago: 'Pago', vendedor: 'Vendedor' };
 
 export default () => ({
     formato: 'excel',

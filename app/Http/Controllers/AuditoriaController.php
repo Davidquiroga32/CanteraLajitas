@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\Auditoria;
+use App\Models\Remision;
 use App\Models\User;
 use App\Support\ExcelExport;
 use App\Support\RangoFechas;
 use App\Support\TextoAuditoria;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -37,7 +39,7 @@ class AuditoriaController extends Controller
 
         return ExcelExport::descargar(
             'auditoria-'.$rango->desde->format('Ymd').'-'.$rango->hasta->format('Ymd').'.xlsx',
-            'Auditoría · Cantera Lajitas S.A.S.',
+            'Auditoría · Cantera Lajitas SAS',
             $rango->descripcion(),
             [
                 ['titulo' => 'Fecha', 'ancho' => 17],
@@ -64,7 +66,7 @@ class AuditoriaController extends Controller
         $categoria = $this->categoria($request);
 
         return Auditoria::query()
-            ->with(['user', 'auditable'])
+            ->with(['user', 'auditable' => fn (MorphTo $auditable) => $auditable->morphWith([Remision::class => ['frente']])])
             ->whereBetween('created_at', $rango->limites())
             ->when($request->integer('usuario'), fn (Builder $q, int $id) => $q->where('user_id', $id))
             ->when($categoria, fn (Builder $q, string $c) => $q->where(fn (Builder $w) => $w->where('accion', $c)->orWhere('accion', 'like', $c.'.%')))

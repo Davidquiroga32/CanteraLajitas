@@ -5,6 +5,7 @@
     $donaciones = $reporte['donaciones'];
     $porSemana = $reporte['agrupacion'] === 'semana';
     $params = $rango->parametros();
+    $paramsFrente = array_filter([...$params, 'frente' => $frente?->id]);
 @endphp
 
 <x-app-layout>
@@ -13,13 +14,25 @@
     <x-encabezado ceja="Reportes" subtitulo="Cuánto se vendió en el periodo, qué material, quién lo vendió y cómo se pagó. Las donaciones van aparte y las anuladas no cuentan.">
         Reporte de <em>ventas</em>
         <x-slot name="acciones">
-            <a class="btn" href="{{ route('reportes.excel', $params) }}">Exportar Excel</a>
-            <a class="btn" href="{{ route('reportes.pdf', $params) }}">Exportar PDF</a>
+            <a class="btn" href="{{ route('reportes.excel', $paramsFrente) }}">Exportar Excel</a>
+            <a class="btn" href="{{ route('reportes.pdf', $paramsFrente) }}">Exportar PDF</a>
         </x-slot>
     </x-encabezado>
 
     @include('reportes.partials.pestanas', ['activa' => 'general', 'parametros' => $params])
-    @include('reportes.partials.rango', ['accion' => route('reportes.index')])
+    <section class="card mb-5">
+        <div class="pd">
+            <div class="lbl mb-2">Frente de trabajo</div>
+            <div class="pills">
+                <a @class(['pill', 'on' => ! $frente]) href="{{ route('reportes.index', $params) }}">Toda la empresa</a>
+                @foreach ($frentes as $opcion)
+                    <a @class(['pill', 'on' => $frente?->is($opcion)]) href="{{ route('reportes.index', [...$params, 'frente' => $opcion->id]) }}">{{ $opcion->nombre }}</a>
+                @endforeach
+            </div>
+        </div>
+    </section>
+
+    @include('reportes.partials.rango', ['accion' => route('reportes.index'), 'extra' => ['frente' => $frente?->id]])
 
     <div class="g g4 mb-5">
         <x-kpi etiqueta="Total vendido" :valor="Formato::dinero($ventas['valor'])" color="var(--orange)">
@@ -66,6 +79,29 @@
             </div>
         </section>
     @endif
+
+    @unless ($frente)
+        <section class="card mb-5">
+            <div class="hd"><h2>Por frente de trabajo</h2><span class="muted text-xs">Sin donaciones</span></div>
+            <div class="tw">
+                <table class="t t-movil">
+                    <thead>
+                        <tr><th>Frente</th><th class="num">Remisiones</th><th class="num">Valor</th><th class="num">%</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($reporte['frentes'] as $fila)
+                            <tr>
+                                <td class="principal"><a class="underline" style="color: var(--navy)" href="{{ route('reportes.index', [...$params, 'frente' => $fila['frente']->id]) }}">{{ $fila['frente']->nombre }}</a></td>
+                                <td class="num" data-label="Remisiones">{{ $fila['remisiones'] }}</td>
+                                <td class="num" data-label="Valor"><b>{{ Formato::dinero($fila['valor']) }}</b></td>
+                                <td class="num" data-label="% del valor">{{ Formato::numero($fila['porcentaje'], 1) }}%</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endunless
 
     <div class="g g2 mb-5">
         <section class="card">

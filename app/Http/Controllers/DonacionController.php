@@ -25,7 +25,7 @@ class DonacionController extends Controller
         return view('donaciones.index', [
             'resumen' => TopeDonaciones::delMes($mes),
             'remisiones' => TopeDonaciones::remisiones($mes)
-                ->with(['comprador', 'vendedor', 'lineas.material'])
+                ->with(['frente', 'comprador', 'vendedor', 'lineas.material'])
                 ->latest('emitida_en')
                 ->latest('id')
                 ->get(),

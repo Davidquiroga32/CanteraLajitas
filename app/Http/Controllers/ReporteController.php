@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Comprador;
+use App\Models\Frente;
 use App\Models\Remision;
 use App\Services\ReporteService;
 use App\Support\ExcelExport;
@@ -11,6 +12,7 @@ use App\Support\RangoFechas;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
@@ -25,24 +27,28 @@ class ReporteController extends Controller
     public function index(Request $request): View
     {
         $rango = RangoFechas::desdeRequest($request);
+        $frente = $this->frentePedido($request);
 
         return view('reportes.index', [
             'rango' => $rango,
-            'reporte' => $this->reportes->general($rango),
+            'frente' => $frente,
+            'frentes' => Frente::query()->orderBy('orden')->orderBy('nombre')->get(),
+            'reporte' => $this->reportes->general($rango, $frente),
         ]);
     }
 
     public function exportarExcel(Request $request): BinaryFileResponse
     {
         $rango = RangoFechas::desdeRequest($request);
-        $reporte = $this->reportes->general($rango);
-        $periodo = $rango->descripcion();
+        $frente = $this->frentePedido($request);
+        $reporte = $this->reportes->general($rango, $frente);
+        $periodo = $rango->descripcion().' · '.($frente?->nombre ?? 'Toda la empresa');
         $agrupacion = $reporte['agrupacion'] === 'semana' ? 'semana' : 'día';
 
-        return ExcelExport::descargarHojas('reporte-ventas-'.$rango->desde->format('Ymd').'-'.$rango->hasta->format('Ymd').'.xlsx', [
+        $hojas = [
             [
                 'nombre' => 'Resumen',
-                'titulo' => 'Reporte de ventas · Cantera Lajitas S.A.S.',
+                'titulo' => 'Reporte de ventas · '.($frente ? $frente->nombre.' · ' : '').'Cantera Lajitas SAS',
                 'subtitulo' => $periodo.' · Sin anuladas',
                 'columnas' => [
                     ['titulo' => 'Concepto', 'ancho' => 34],
@@ -113,17 +119,55 @@ class ReporteController extends Controller
                 'filas' => $reporte['formas_pago']->map(fn (array $f): array => [$f['forma']->label(), $f['remisiones'], $f['valor'], $f['porcentaje']]),
                 'totales' => ['TOTAL', $reporte['ventas']['remisiones'], $reporte['ventas']['valor'], 100],
             ],
-        ]);
+        ];
+
+        if (! $frente) {
+            $hojas[] = [
+                'nombre' => 'Por frente',
+                'titulo' => 'Ventas por frente de trabajo',
+                'subtitulo' => $periodo.' · Sin donaciones',
+                'columnas' => [
+                    ['titulo' => 'Frente de trabajo', 'ancho' => 26],
+                    ['titulo' => 'Remisiones', 'ancho' => 12],
+                    ['titulo' => 'Valor', 'tipo' => ExcelExport::DINERO, 'ancho' => 18],
+                    ['titulo' => '% del valor', 'ancho' => 12],
+                ],
+                'filas' => $reporte['frentes']->map(fn (array $f): array => [$f['frente']->nombre, $f['remisiones'], $f['valor'], $f['porcentaje']]),
+                'totales' => ['TOTAL', $reporte['ventas']['remisiones'], $reporte['ventas']['valor'], 100],
+            ];
+        }
+
+        return ExcelExport::descargarHojas($this->nombreArchivo('reporte-ventas', $rango, $frente).'.xlsx', $hojas);
     }
 
     public function exportarPdf(Request $request): Response
     {
         $rango = RangoFechas::desdeRequest($request);
+        $frente = $this->frentePedido($request);
 
         return Pdf::loadView('reportes.general-pdf', [
             'rango' => $rango,
-            'reporte' => $this->reportes->general($rango),
-        ])->setPaper('letter')->download('reporte-ventas-'.$rango->desde->format('Ymd').'-'.$rango->hasta->format('Ymd').'.pdf');
+            'frente' => $frente,
+            'reporte' => $this->reportes->general($rango, $frente),
+        ])->setPaper('letter')->download($this->nombreArchivo('reporte-ventas', $rango, $frente).'.pdf');
+    }
+
+    /**
+     * Frente de "?frente=ID"; sin él (o si no existe), el reporte es de toda la empresa.
+     */
+    private function frentePedido(Request $request): ?Frente
+    {
+        $id = $request->query('frente');
+
+        return is_numeric($id) ? Frente::query()->find((int) $id) : null;
+    }
+
+    /**
+     * "reporte-ventas-mina-la-vaca-20261101-20261130", sin el frente si es de toda la empresa.
+     */
+    private function nombreArchivo(string $base, RangoFechas $rango, ?Frente $frente): string
+    {
+        return $base.($frente ? '-'.Str::slug($frente->nombre) : '').'-'.$rango->desde->format('Ymd').'-'.$rango->hasta->format('Ymd');
     }
 
     public function cliente(Request $request, ?Comprador $comprador = null): View
@@ -167,7 +211,7 @@ class ReporteController extends Controller
                     ['titulo' => 'Total', 'tipo' => ExcelExport::DINERO, 'ancho' => 16],
                 ],
                 'filas' => $reporte['remisiones']->map(fn (Remision $r): array => [
-                    $r->numeroFormateado(),
+                    $r->referencia(),
                     $r->emitida_en->format('d/m/Y H:i'),
                     $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' '.$l->material->simbolo())->implode(', '),
                     $r->totalM3(),
@@ -220,7 +264,7 @@ class ReporteController extends Controller
 
         return ExcelExport::descargar(
             'clientes-que-deben-'.now()->format('Ymd').'.xlsx',
-            'Clientes que deben · Cantera Lajitas S.A.S.',
+            'Clientes que deben · Cantera Lajitas SAS',
             'Corte al '.now()->format('d/m/Y h:i a'),
             [
                 ['titulo' => 'Comprador', 'ancho' => 36],

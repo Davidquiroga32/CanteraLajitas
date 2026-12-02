@@ -15,7 +15,7 @@
 
 <aside class="sb" :class="{ 'open': menuAbierto }">
     <a class="logo" href="{{ route('dashboard') }}" aria-label="Cantera Lajitas — Inicio">
-        <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas S.A.S." width="128" height="120">
+        <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas SAS" width="128" height="120">
     </a>
 
     <a class="cta" href="{{ route('remisiones.create') }}">

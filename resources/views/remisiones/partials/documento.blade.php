@@ -7,6 +7,7 @@
 --}}
 @php
     $logo = ($paraPdf ?? false) ? public_path('images/logo-cantera-lajitas.png') : asset('images/logo-cantera-lajitas.png');
+    $frente = $remision->frente;
     $comprador = $remision->comprador;
     $vendedor = $remision->vendedor;
     $retenciones = \App\Support\Retenciones::vigentes();
@@ -14,17 +15,29 @@
 @endphp
 
 <div class="rm">
-    <img class="rm-logo" src="{{ $logo }}" alt="Cantera Lajitas S.A.S.">
+    <img class="rm-logo" src="{{ $logo }}" alt="Cantera Lajitas SAS">
     <div class="rm-empresa">{{ $config['empresa_nombre'] }}</div>
-    <div class="rm-c">NIT {{ $config['empresa_nit'] }} · {{ $config['empresa_mina'] }}</div>
-    <div class="rm-c rm-chico">{{ $config['empresa_direccion'] }}</div>
-    <div class="rm-c rm-chico">Cel. {{ $config['empresa_telefonos'] }}</div>
-    <div class="rm-c rm-chico" style="margin-top: 1mm">{{ $config['remision_legal'] }}</div>
+    <div class="rm-c">NIT {{ $config['empresa_nit'] }}</div>
+    @if ($frente)
+        <div class="rm-frente">{{ mb_strtoupper($frente->nombre) }}</div>
+        <div class="rm-c rm-chico">{{ $config['empresa_direccion'] }}</div>
+        <div class="rm-c rm-chico">Cel. {{ $frente->telefonos }}</div>
+        <div class="rm-c rm-chico" style="margin-top: 1mm">{{ $frente->legal }}</div>
+    @else
+        <div class="rm-c rm-chico">{{ $config['empresa_direccion'] }}</div>
+    @endif
 
     <div class="rm-sep2"></div>
     <div class="rm-titulo">{{ $config['remision_titulo'] }}</div>
+    <table class="rm-control">
+        <tr>
+            <td>VERSIÓN: {{ $config['remision_version'] }}</td>
+            <td>APROBADO: {{ $config['remision_aprobado'] }}</td>
+        </tr>
+    </table>
     <div class="rm-numero">N° {{ $remision->numeroFormateado() }}</div>
     <div class="rm-c">{{ $remision->emitida_en->format('d/m/Y') }} · {{ $remision->emitida_en->format('h:i a') }}</div>
+    <div class="rm-vigencia">VÁLIDA SOLO EL {{ $remision->emitida_en->format('d/m/Y') }}</div>
     @if ($copia)
         <div class="rm-copia">{{ $copia }}</div>
     @endif
@@ -92,6 +105,10 @@
     </div>
     <div class="rm-firma">
         <div class="rm-et">CLIENTE</div>
+        <div>{{ $comprador->nombre }}</div>
+    </div>
+    <div class="rm-firma">
+        <div class="rm-et">CONDUCTOR</div>
         <div>{{ $remision->conductor }}</div>
     </div>
 

@@ -94,7 +94,7 @@ class CarteraController extends Controller
 
         return ExcelExport::descargar(
             'cartera-'.$vista.'-'.now()->format('Ymd').'.xlsx',
-            $vista === 'anticipos' ? 'Compradores con anticipo · Cantera Lajitas S.A.S.' : 'Compradores que deben · Cantera Lajitas S.A.S.',
+            $vista === 'anticipos' ? 'Compradores con anticipo · Cantera Lajitas SAS' : 'Compradores que deben · Cantera Lajitas SAS',
             'Corte al '.now()->format('d/m/Y h:i a'),
             [
                 ['titulo' => 'Comprador', 'ancho' => 38],
@@ -125,7 +125,7 @@ class CarteraController extends Controller
                     $cuenta === CuentaCartera::Credito ? 'Deuda' : 'Anticipo',
                     $fila['movimiento']->registrado_en->format('d/m/Y H:i'),
                     $fila['movimiento']->tipo->label(),
-                    $fila['movimiento']->remision?->numeroFormateado() ?? '',
+                    $fila['movimiento']->remision?->referencia() ?? '',
                     $fila['movimiento']->medio_pago?->label() ?? '',
                     $fila['movimiento']->nota ?? '',
                     $fila['movimiento']->valor > 0 ? $fila['movimiento']->valor : null,

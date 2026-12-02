@@ -7,7 +7,7 @@
             <div class="s">{{ $subtitulo }}</div>
         </td>
         <td class="e">
-            CANTERA LAJITAS S.A.S.<br>
+            CANTERA LAJITAS SAS<br>
             Generado el {{ now()->format('d/m/Y h:i a') }}<br>
             por {{ auth()->user()?->name }}
         </td>

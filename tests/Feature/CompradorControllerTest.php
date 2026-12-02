@@ -147,4 +147,88 @@ class CompradorControllerTest extends TestCase
         $response->assertSee($propia->numeroFormateado());
         $response->assertDontSee($ajena->numeroFormateado());
     }
+
+    public function test_admin_sees_delete_confirmation_in_buyer_panel(): void
+    {
+        $comprador = Comprador::factory()->create();
+
+        $this->actingAs(User::factory()->admin()->create())->get(route('compradores.index', ['ver' => $comprador->id]))
+            ->assertSee('Eliminar comprador')
+            ->assertSee('¿Seguro que quieres eliminar a '.$comprador->nombre.'?', false)
+            ->assertSeeInOrder(['No, cancelar', 'Sí, eliminar']);
+    }
+
+    public function test_buyer_created_by_mistake_without_history_is_removed_completely(): void
+    {
+        $comprador = Comprador::factory()->create();
+
+        $this->actingAs(User::factory()->admin()->create())->delete(route('compradores.destroy', $comprador))
+            ->assertRedirect(route('compradores.index'));
+
+        $this->assertNull(Comprador::withTrashed()->find($comprador->id));
+        $this->assertDatabaseHas('auditoria', ['accion' => 'comprador.eliminado']);
+    }
+
+    public function test_deleting_a_buyer_with_history_keeps_their_remisiones(): void
+    {
+        $comprador = Comprador::factory()->create(['nombre' => 'Ferretería El Maestro']);
+        $remision = Remision::factory()->for($comprador)->create();
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->delete(route('compradores.destroy', $comprador));
+
+        $this->assertSoftDeleted($comprador);
+        $this->assertSame([], $this->get(route('compradores.index'))->viewData('compradores')->modelKeys());
+        $this->get(route('remisiones.show', $remision))->assertSee('Ferretería El Maestro');
+    }
+
+    public function test_buyer_who_owes_money_cannot_be_deleted(): void
+    {
+        $comprador = Comprador::factory()->create();
+        MovimientoCartera::factory()->for($comprador)->deuda(450_000)->create();
+
+        $this->actingAs(User::factory()->admin()->create())->delete(route('compradores.destroy', $comprador))
+            ->assertSessionHasErrors('eliminar', errorBag: 'eliminar');
+
+        $this->assertNotSoftDeleted($comprador);
+    }
+
+    public function test_seller_cannot_delete_buyers(): void
+    {
+        $comprador = Comprador::factory()->create();
+
+        $this->actingAs(User::factory()->create())->delete(route('compradores.destroy', $comprador))->assertForbidden();
+        $this->actingAs(User::factory()->create())->get(route('compradores.index', ['ver' => $comprador->id]))->assertDontSee('Eliminar comprador');
+
+        $this->assertNotSoftDeleted($comprador);
+    }
+
+    public function test_restored_buyer_returns_to_the_list(): void
+    {
+        $comprador = Comprador::factory()->create();
+        Remision::factory()->for($comprador)->create();
+        $comprador->delete();
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->get(route('compradores.index', ['eliminados' => 1]))->assertSee($comprador->nombre)->assertSee('Restaurar');
+        $this->post(route('compradores.restaurar', $comprador))->assertRedirect(route('compradores.index', ['ver' => $comprador->id]));
+
+        $this->assertNotSoftDeleted($comprador);
+    }
+
+    public function test_creating_a_buyer_with_the_document_of_a_deleted_one_suggests_restoring(): void
+    {
+        $eliminado = Comprador::factory()->create(['nombre' => 'Marta Bautista', 'documento' => '40.123.456']);
+        $eliminado->delete();
+
+        $response = $this->actingAs(User::factory()->create())->post(route('compradores.store'), [
+            'nombre' => 'Marta B.',
+            'tipo_documento' => TipoDocumento::CC->value,
+            'documento' => '40.123.456',
+            'ciudad' => 'Cumaral',
+            'impuestos' => 'no',
+        ]);
+
+        $response->assertSessionHasErrorsIn('comprador', ['documento' => 'Ese documento es de Marta Bautista, que fue eliminado. Restáuralo desde "Compradores eliminados" en vez de crearlo de nuevo.']);
+    }
 }

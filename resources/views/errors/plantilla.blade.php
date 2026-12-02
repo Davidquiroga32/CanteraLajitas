@@ -17,7 +17,7 @@
         <main class="grid min-h-screen place-items-center px-4 py-8">
             <section class="card w-full max-w-md">
                 <div class="pd grid gap-4">
-                    <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas S.A.S." class="h-auto w-20" width="80" height="75">
+                    <img src="{{ asset('images/logo-cantera-lajitas.png') }}" alt="Cantera Lajitas SAS" class="h-auto w-20" width="80" height="75">
                     <div>
                         <div class="ey">Error {{ $codigo }}</div>
                         <h1 class="text-[1.7rem] leading-tight" style="font-family: var(--serif); color: var(--navy)">{{ $titulo }}</h1>

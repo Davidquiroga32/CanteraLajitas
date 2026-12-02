@@ -723,6 +723,15 @@
         color: #5b5648;
     }
 
+    .tag.frente {
+        background: #fff;
+        color: var(--navy);
+        border: 1px solid var(--navy);
+        font-family: var(--sans, inherit);
+        white-space: nowrap;
+        margin-left: 4px;
+    }
+
     .sw {
         display: inline-block;
         width: 11px;
@@ -974,6 +983,16 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px;
+    }
+
+    .pagos.frentes {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pagos.frentes label {
+        padding: 18px 10px;
+        font-size: 16px;
+        font-weight: 600;
     }
 
     .pagos label {

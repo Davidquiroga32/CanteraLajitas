@@ -6,7 +6,7 @@
 @endphp
 
 <x-app-layout>
-    <x-slot name="titulo">Remisión {{ $remision->numeroFormateado() }}</x-slot>
+    <x-slot name="titulo">Remisión {{ $remision->referencia() }}</x-slot>
 
     @include('remisiones.partials.estilos-documento')
 
@@ -23,7 +23,7 @@
                 </div>
                 <h1 style="font-size: 2rem">¡Remisión generada!</h1>
                 <p class="sub mx-auto">
-                    Remisión <b class="mono" style="color: var(--navy)">{{ $remision->numeroFormateado() }}</b> por
+                    Remisión <b class="mono" style="color: var(--navy)">{{ $remision->numeroFormateado() }}</b> de <b>{{ $remision->frente?->nombre }}</b> por
                     <b style="color: var(--navy)">{{ Formato::dinero($remision->total) }}</b> quedó registrada.
                     Ahora imprímela: salen <b>{{ (int) $config['remision_copias'] }} copias</b> (una para ti y dos para el cliente) para firmarlas.
                 </p>
@@ -32,6 +32,7 @@
     @else
         <x-encabezado ceja="Remisión" :subtitulo="$remision->comprador->nombre.' · '.Formato::fecha($remision->emitida_en)">
             N° <em>{{ $remision->numeroFormateado() }}</em>
+            <x-tag-frente class="align-middle text-sm" :frente="$remision->frente" />
         </x-encabezado>
     @endif
 
@@ -65,7 +66,7 @@
             <form method="POST" action="{{ route('remisiones.anular', $remision) }}">
                 @csrf
                 <div class="md-hd">
-                    <div class="ey" style="color: var(--bad)">Anular remisión {{ $remision->numeroFormateado() }}</div>
+                    <div class="ey" style="color: var(--bad)">Anular remisión {{ $remision->referencia() }}</div>
                     <h2>¿Seguro que quieres anularla?</h2>
                 </div>
                 <div class="md-bd">

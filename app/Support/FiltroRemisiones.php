@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Enums\EstadoRemision;
 use App\Enums\FormaPago;
+use App\Models\Frente;
 use App\Models\Remision;
 use App\Models\RemisionLinea;
 use App\Models\User;
@@ -30,6 +31,7 @@ class FiltroRemisiones
         public readonly CarbonImmutable $desde,
         public readonly CarbonImmutable $hasta,
         public readonly ?string $preset,
+        public readonly ?int $frenteId,
         public readonly ?int $materialId,
         public readonly ?int $vendedorId,
         public readonly ?FormaPago $formaPago,
@@ -67,6 +69,7 @@ class FiltroRemisiones
             desde: $desde,
             hasta: $hasta,
             preset: $preset,
+            frenteId: $request->integer('frente') ?: null,
             materialId: $request->integer('material') ?: null,
             vendedorId: $usuario->isAdmin() ? ($request->integer('vendedor') ?: null) : null,
             formaPago: FormaPago::tryFrom((string) $request->query('pago')),
@@ -84,6 +87,7 @@ class FiltroRemisiones
             ->visiblesPara($this->usuario)
             ->whereBetween('emitida_en', [$this->desde->startOfDay(), $this->hasta->endOfDay()])
             ->when(! $this->incluirAnuladas, fn (Builder $q) => $q->where('estado', EstadoRemision::Emitida))
+            ->when($this->frenteId, fn (Builder $q) => $q->where('frente_id', $this->frenteId))
             ->when($this->materialId, fn (Builder $q) => $q->whereHas('lineas', fn (Builder $l) => $l->where('material_id', $this->materialId)))
             ->when($this->vendedorId, fn (Builder $q) => $q->where('vendedor_id', $this->vendedorId))
             ->when($this->formaPago, fn (Builder $q) => $q->where('forma_pago', $this->formaPago))
@@ -125,6 +129,10 @@ class FiltroRemisiones
     {
         $partes = ['Del '.$this->desde->format('d/m/Y').' al '.$this->hasta->format('d/m/Y')];
 
+        if ($this->frenteId) {
+            $partes[] = Frente::query()->whereKey($this->frenteId)->value('nombre') ?? 'Frente desconocido';
+        }
+
         if ($this->formaPago) {
             $partes[] = 'Pago: '.$this->formaPago->label();
         }
@@ -151,6 +159,7 @@ class FiltroRemisiones
             'rango' => $this->preset,
             'desde' => $this->preset ? null : $this->desde->toDateString(),
             'hasta' => $this->preset ? null : $this->hasta->toDateString(),
+            'frente' => $this->frenteId,
             'material' => $this->materialId,
             'vendedor' => $this->vendedorId,
             'pago' => $this->formaPago?->value,

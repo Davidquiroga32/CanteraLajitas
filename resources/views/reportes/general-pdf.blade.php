@@ -13,7 +13,7 @@
     @include('reportes.partials.estilos-pdf')
 </head>
 <body>
-    @include('reportes.partials.cabecera-pdf', ['titulo' => 'Reporte de ventas', 'subtitulo' => $rango->descripcion().' · Sin anuladas · Donaciones aparte'])
+    @include('reportes.partials.cabecera-pdf', ['titulo' => 'Reporte de ventas · '.($frente?->nombre ?? 'Toda la empresa'), 'subtitulo' => $rango->descripcion().' · Sin anuladas · Donaciones aparte'])
 
     <table class="resumen">
         <tr>
@@ -36,6 +36,18 @@
     @if ($reporte['anuladas'] > 0)
         <p>Remisiones anuladas en el periodo (no cuentan): {{ $reporte['anuladas'] }}.</p>
     @endif
+
+    @unless ($frente)
+        <h3>Por frente de trabajo (sin donaciones)</h3>
+        <table class="datos">
+            <thead><tr><th>Frente</th><th class="der">Remisiones</th><th class="der">Valor</th><th class="der">%</th></tr></thead>
+            <tbody>
+                @foreach ($reporte['frentes'] as $fila)
+                    <tr><td>{{ $fila['frente']->nombre }}</td><td class="der">{{ $fila['remisiones'] }}</td><td class="der">{{ Formato::dinero($fila['valor']) }}</td><td class="der">{{ Formato::numero($fila['porcentaje'], 1) }}%</td></tr>
+                @endforeach
+            </tbody>
+        </table>
+    @endunless
 
     <h3>Por material (sin donaciones)</h3>
     <table class="datos">

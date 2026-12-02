@@ -77,7 +77,7 @@
                         @forelse ($remisiones as $remision)
                             @php($url = route('remisiones.show', $remision))
                             <tr class="lk" onclick="window.location='{{ $url }}'">
-                                <td class="mono" data-label="Remisión"><a href="{{ $url }}" class="font-medium" style="color: var(--navy)">{{ $remision->numeroFormateado() }}</a></td>
+                                <td class="mono" data-label="Remisión"><a href="{{ $url }}" class="font-medium" style="color: var(--navy)">{{ $remision->numeroFormateado() }}</a> <x-tag-frente :frente="$remision->frente" /></td>
                                 <td class="whitespace-nowrap" data-label="Fecha">{{ Formato::fechaCorta($remision->emitida_en) }} <span class="mono muted text-[12px]">{{ $remision->emitida_en->format('H:i') }}</span></td>
                                 <td class="principal">{{ $remision->comprador->nombre }}</td>
                                 <td data-label="Materiales">

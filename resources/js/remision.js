@@ -12,6 +12,8 @@ export default (config) => ({
     donaciones: config.donaciones ?? { tope: null, donado: 0 },
     comprador: config.comprador ?? { id: null, nombre: '', tipo_documento: 'NIT', documento: '', ciudad: 'San José del Guaviare', impuestos: 'no', retefuente: false, reteica: false, deuda: 0, anticipo: 0 },
     lineas: config.lineas?.length ? config.lineas : [{ material_id: '', cantidad_m3: '' }],
+    frentes: config.frentes ?? [],
+    frente_id: config.valores?.frente_id ?? '',
     conductor: config.valores?.conductor ?? '',
     placa: config.valores?.placa ?? '',
     maquina: config.valores?.maquina ?? '',
@@ -38,6 +40,10 @@ export default (config) => ({
         if (!tope) return null;
         if (donado > tope) return 'superado';
         return donado + this.total > tope ? 'superaria' : null;
+    },
+
+    get frenteElegido() {
+        return this.frentes.find((f) => String(f.id) === String(this.frente_id)) ?? null;
     },
 
     get compradorElegido() {
@@ -161,6 +167,7 @@ export default (config) => ({
      */
     revisar() {
         const f = [];
+        if (!this.frente_id) f.push({ clave: 'frente', texto: 'El frente de trabajo (Mina Cantera Lajitas o Mina La Vaca)' });
         if (!this.compradorElegido) {
             if (!this.comprador.nombre.trim()) f.push({ clave: 'comprador', texto: 'El nombre del comprador' });
             if (!this.comprador.documento.trim()) f.push({ clave: 'documento', texto: 'El NIT o cédula del comprador' });

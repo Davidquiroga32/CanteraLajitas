@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Imprimir remisión {{ $remision->numeroFormateado() }}</title>
+    <title>Imprimir remisión {{ $remision->referencia() }}</title>
     <link rel="icon" type="image/png" href="{{ asset('images/favicon-64.png') }}">
     @include('remisiones.partials.estilos-documento')
     <style>
@@ -29,7 +29,7 @@
 </head>
 <body>
     <div class="barra">
-        <b>Remisión {{ $remision->numeroFormateado() }} · {{ count($copias) }} {{ count($copias) === 1 ? 'copia' : 'copias' }}</b>
+        <b>Remisión {{ $remision->referencia() }} · {{ count($copias) }} {{ count($copias) === 1 ? 'copia' : 'copias' }}</b>
         <span style="display: flex; gap: 8px">
             <a class="vol" href="{{ route('remisiones.show', $remision) }}">Volver</a>
             <button class="imp" type="button" onclick="window.print()">Imprimir</button>

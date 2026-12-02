@@ -28,6 +28,7 @@ class EmitirRemisionRequest extends FormRequest
         $existente = Rule::excludeIf(fn (): bool => $this->filled('comprador_id'));
 
         return [
+            'frente_id' => ['required', 'integer', Rule::exists('frentes', 'id')->where('activo', true)],
             'comprador_id' => ['nullable', 'integer', Rule::exists('compradores', 'id')],
             'comprador.nombre' => [$existente, 'required', 'string', 'max:150'],
             'comprador.tipo_documento' => [$existente, 'required', Rule::enum(TipoDocumento::class)],
@@ -100,6 +101,7 @@ class EmitirRemisionRequest extends FormRequest
     public function attributes(): array
     {
         return [
+            'frente_id' => 'el frente de trabajo',
             'comprador.nombre' => 'el nombre del comprador',
             'comprador.tipo_documento' => 'el tipo de documento del comprador',
             'comprador.documento' => 'el NIT o cédula del comprador',
@@ -117,6 +119,8 @@ class EmitirRemisionRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'frente_id.required' => 'Elige el frente de trabajo: Mina Cantera Lajitas o Mina La Vaca.',
+            'frente_id.exists' => 'Ese frente de trabajo no está disponible. Elige otro.',
             'lineas.required' => 'Agrega al menos un material.',
             'lineas.*.material_id.required' => 'Elige el material de la línea :position.',
             'lineas.*.material_id.distinct' => 'El material de la línea :position está repetido. Suma las cantidades en una sola línea.',

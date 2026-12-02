@@ -116,7 +116,7 @@
                             @forelse ($reporte['remisiones'] as $remision)
                                 @php($url = route('remisiones.show', $remision))
                                 <tr class="lk" onclick="window.location='{{ $url }}'">
-                                    <td class="mono principal"><a href="{{ $url }}" class="font-medium" style="color: var(--navy)">{{ $remision->numeroFormateado() }}</a></td>
+                                    <td class="mono principal"><a href="{{ $url }}" class="font-medium" style="color: var(--navy)">{{ $remision->numeroFormateado() }}</a> <x-tag-frente :frente="$remision->frente" /></td>
                                     <td class="whitespace-nowrap" data-label="Fecha">{{ Formato::fecha($remision->emitida_en) }}</td>
                                     <td data-label="Materiales">
                                         <span class="inline-flex flex-wrap justify-end gap-1 md:justify-start">

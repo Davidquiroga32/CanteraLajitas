@@ -19,10 +19,10 @@
                 <section class="l">
                     <div>
                         <x-application-logo class="h-auto w-40" width="160" height="150" />
-                        <h1>Cada metro cúbico, <em>remisionado y a la vista.</em></h1>
+                        <h1>Cada metro cúbico <em>remisionado y a la vista.</em></h1>
                         <p>Registra la venta, imprime la remisión al instante y consulta cuánto se vendió en cualquier rango de fechas.</p>
                     </div>
-                    <div class="pie mono text-xs">Cantera Lajitas S.A.S.</div>
+                    <div class="pie mono text-xs">Cantera Lajitas SAS</div>
                 </section>
 
                 <div class="r">

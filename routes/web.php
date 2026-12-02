@@ -35,6 +35,8 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('can:admin')->group(function () {
         Route::patch('/compradores/{comprador}', [CompradorController::class, 'update'])->name('compradores.update');
+        Route::delete('/compradores/{comprador}', [CompradorController::class, 'destroy'])->whereNumber('comprador')->name('compradores.destroy');
+        Route::post('/compradores/{comprador}/restaurar', [CompradorController::class, 'restaurar'])->whereNumber('comprador')->withTrashed()->name('compradores.restaurar');
 
         Route::post('/materiales', [MaterialController::class, 'store'])->name('materiales.store');
         Route::patch('/materiales/{material}', [MaterialController::class, 'update'])->name('materiales.update');

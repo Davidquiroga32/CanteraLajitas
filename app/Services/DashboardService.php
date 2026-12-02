@@ -63,7 +63,7 @@ class DashboardService
             ],
             'serie' => $this->serieDiaria($usuario, $ahora->subDays(29)->startOfDay(), $ahora),
             'materiales' => $materiales,
-            'ultimas' => $this->remisiones($usuario)->with('comprador')->latest('emitida_en')->latest('id')->limit(6)->get(),
+            'ultimas' => $this->remisiones($usuario)->with(['frente', 'comprador'])->latest('emitida_en')->latest('id')->limit(6)->get(),
             'compradores' => $this->mejoresCompradores($usuario, $inicioMes, $ahora),
             'admin' => $usuario->isAdmin() ? $this->resumenAdmin() : null,
         ];

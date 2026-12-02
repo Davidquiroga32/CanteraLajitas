@@ -12,13 +12,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Table('compradores')]
 #[Fillable(['nombre', 'tipo_documento', 'documento', 'ciudad', 'retefuente', 'reteica', 'activo'])]
 class Comprador extends Model
 {
     /** @use HasFactory<CompradorFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /**
      * @return array<string, string>
@@ -47,6 +48,15 @@ class Comprador extends Model
     public function movimientosCartera(): HasMany
     {
         return $this->hasMany(MovimientoCartera::class);
+    }
+
+    /**
+     * Tiene remisiones o movimientos de cartera: al eliminarlo se conserva para
+     * que esos documentos sigan mostrando su nombre.
+     */
+    public function tieneHistorial(): bool
+    {
+        return $this->remisiones()->exists() || $this->movimientosCartera()->exists();
     }
 
     public function aplicaRetenciones(): bool

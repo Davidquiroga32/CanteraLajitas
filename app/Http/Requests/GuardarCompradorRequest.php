@@ -92,7 +92,19 @@ class GuardarCompradorRequest extends FormRequest
     {
         return [
             'documento.regex' => 'El documento solo puede tener números, puntos y guion (ej. 900.412.118-3).',
-            'documento.unique' => 'Ya existe un comprador con ese documento.',
+            'documento.unique' => $this->mensajeDocumentoRepetido(),
         ];
+    }
+
+    /**
+     * Si el documento es de un comprador eliminado, indica cómo traerlo de vuelta.
+     */
+    private function mensajeDocumentoRepetido(): string
+    {
+        $eliminado = Comprador::onlyTrashed()->where('documento', $this->input('documento'))->first();
+
+        return $eliminado
+            ? 'Ese documento es de '.$eliminado->nombre.', que fue eliminado. Restáuralo desde "Compradores eliminados" en vez de crearlo de nuevo.'
+            : 'Ya existe un comprador con ese documento.';
     }
 }

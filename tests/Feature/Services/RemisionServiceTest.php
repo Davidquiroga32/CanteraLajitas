@@ -9,6 +9,7 @@ use App\Enums\TipoDocumento;
 use App\Enums\TipoMovimiento;
 use App\Models\Comprador;
 use App\Models\Configuracion;
+use App\Models\Frente;
 use App\Models\Material;
 use App\Models\MovimientoCartera;
 use App\Models\Remision;
@@ -23,6 +24,21 @@ class RemisionServiceTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function test_new_buyer_with_the_document_of_a_deleted_one_brings_them_back(): void
+    {
+        $eliminado = Comprador::factory()->create(['documento' => '901.220.664-9']);
+        $eliminado->delete();
+
+        $remision = app(RemisionService::class)->emitir(User::factory()->create(), [
+            ...$this->datos(Comprador::factory()->make(), Material::factory()->create()),
+            'comprador_id' => null,
+            'comprador' => ['nombre' => 'Consorcio Vial', 'tipo_documento' => 'NIT', 'documento' => '901.220.664-9', 'ciudad' => 'Granada'],
+        ]);
+
+        $this->assertTrue($remision->comprador->is($eliminado));
+        $this->assertNotSoftDeleted($eliminado);
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -30,6 +46,7 @@ class RemisionServiceTest extends TestCase
     {
         return [
             'comprador_id' => $comprador->id,
+            'frente_id' => Frente::query()->value('id'),
             'conductor' => 'Carlos Piñeros',
             'placa' => 'fbi 713',
             'maquina' => '938 G',

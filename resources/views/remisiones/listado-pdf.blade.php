@@ -32,7 +32,7 @@
         <tbody>
             @forelse ($remisiones as $r)
                 <tr @class(['anulada' => $r->estaAnulada()])>
-                    <td>{{ $r->numeroFormateado() }}{{ $r->estaAnulada() ? ' (ANULADA)' : '' }}</td>
+                    <td>{{ $r->referencia() }}{{ $r->estaAnulada() ? ' (ANULADA)' : '' }}</td>
                     <td>{{ $r->emitida_en->format('d/m/Y H:i') }}</td>
                     <td>{{ $r->comprador->nombre }}</td>
                     <td>{{ $r->lineas->map(fn ($l) => $l->material->nombre.' '.Formato::m3($l->cantidad_m3).' '.$l->material->simbolo())->implode(', ') }}</td>

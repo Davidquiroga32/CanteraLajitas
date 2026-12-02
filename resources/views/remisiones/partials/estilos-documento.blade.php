@@ -13,10 +13,14 @@
     .rm-b { font-weight: bold; }
     .rm-logo { display: block; margin: 0 auto 1.5mm; width: 30mm; height: auto; filter: grayscale(1) contrast(1.3); }
     .rm-empresa { font-size: 13px; font-weight: bold; text-align: center; }
+    .rm-frente { margin-top: 1.2mm; text-align: center; font-weight: bold; font-size: 12.5px; letter-spacing: .4px; }
     .rm-chico { font-size: 9.5px; line-height: 1.25; }
     .rm-sep { border-top: 1px dashed #000; margin: 2mm 0; height: 0; }
     .rm-sep2 { border-top: 2px solid #000; margin: 2mm 0; height: 0; }
     .rm-titulo { font-size: 13px; font-weight: bold; text-align: center; letter-spacing: .3px; }
+    .rm-control { margin-top: 1.2mm; }
+    .rm-control td { border: 1px solid #000; text-align: center; font-weight: bold; font-size: 9.5px; letter-spacing: .3px; padding: .6mm .5mm; white-space: nowrap; }
+    .rm-vigencia { margin-top: 1mm; text-align: center; font-weight: bold; font-size: 11px; letter-spacing: .3px; }
     .rm-numero { font-size: 22px; font-weight: bold; text-align: center; letter-spacing: 1px; margin-top: .5mm; }
     .rm-copia { margin: 1mm auto 0; border: 1.5px solid #000; text-align: center; font-weight: bold; font-size: 10.5px; letter-spacing: 1px; padding: .6mm 0; }
     .rm-anulada { margin-top: 2mm; border: 2px solid #000; text-align: center; font-weight: bold; font-size: 13px; padding: 1mm; }

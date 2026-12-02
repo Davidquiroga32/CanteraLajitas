@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\EstadoRemision;
 use App\Enums\FormaPago;
 use App\Models\Comprador;
+use App\Models\Frente;
 use App\Models\Material;
 use App\Models\Remision;
 use App\Models\RemisionLinea;
@@ -117,6 +118,7 @@ class HistorialRemisionesTest extends TestCase
         $material = Material::factory()->create(['stock_m3' => 50]);
         $remision = app(RemisionService::class)->emitir(User::factory()->create(), [
             'comprador_id' => Comprador::factory()->create()->id,
+            'frente_id' => Frente::query()->value('id'),
             'conductor' => 'X', 'placa' => 'ABC123', 'maquina' => '938', 'destino' => 'N/A',
             'forma_pago' => FormaPago::Efectivo,
             'lineas' => [['material_id' => $material->id, 'cantidad_m3' => 10]],
