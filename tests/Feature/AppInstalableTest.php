@@ -31,6 +31,18 @@ class AppInstalableTest extends TestCase
         }
     }
 
+    public function test_pages_are_prefetched_but_never_downloads_print_or_logout(): void
+    {
+        $html = $this->actingAs(User::factory()->create())->get(route('dashboard'))->getContent();
+
+        $this->assertStringContainsString('<script type="speculationrules">', $html);
+        $this->assertStringContainsString('"prefetch"', $html);
+        $this->assertStringNotContainsString('"prerender"', $html);
+        foreach (['"/logout"', '"/*excel*"', '"/*pdf*"', '"/*imprimir*"'] as $excluida) {
+            $this->assertStringContainsString($excluida, $html);
+        }
+    }
+
     public function test_offline_page_exists_for_the_service_worker(): void
     {
         $this->assertStringContainsString("'/sin-conexion.html'", (string) file_get_contents(public_path('sw.js')));

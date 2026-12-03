@@ -176,4 +176,5 @@ echo "* * * * * ${APP_USUARIO} cd ${APP_DIR} && php artisan schedule:run >> /dev
 
 paso "Listo"
 echo "Sitio instalado en ${APP_DIR}. Siguiente: comprobar que 'deploy' entra por SSH,"
-echo "luego asegurar-ssh.sh y el certificado HTTPS para ${DOMINIO}."
+echo "luego asegurar-ssh.sh y el certificado HTTPS para ${DOMINIO}. Después de certbot, activar HTTP/2:"
+echo "  sed -i -e 's/listen \[::\]:443 ssl ipv6only=on;/listen [::]:443 ssl http2 ipv6only=on;/' -e 's/listen 443 ssl;/listen 443 ssl http2;/' /etc/nginx/sites-available/cantera-lajitas.conf && nginx -t && systemctl reload nginx"

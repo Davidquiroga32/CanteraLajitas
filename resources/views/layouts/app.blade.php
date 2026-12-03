@@ -12,6 +12,28 @@
         @include('layouts.partials.fuentes')
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+
+        {{--
+            Precarga: al dejar el mouse sobre un enlace (o al tocarlo en el celular) Chrome
+            pide esa página de una vez, y al soltar aparece al instante. Solo páginas de
+            consulta: nunca descargas (se anotan en Auditoría), impresión ni cerrar sesión.
+            Es "prefetch" y no "prerender" para que no cambie la página anterior guardada
+            en la sesión (los botones "Volver" dependen de ella).
+        --}}
+        <script type="speculationrules">
+            {
+                "prefetch": [{
+                    "where": {
+                        "and": [
+                            { "href_matches": "/*" },
+                            { "not": { "href_matches": ["/logout", "/*exportar*", "/*excel*", "/*pdf*", "/*imprimir*", "/*estado-cuenta*"] } },
+                            { "not": { "selector_matches": "[data-sin-precarga], [download], [target]" } }
+                        ]
+                    },
+                    "eagerness": "moderate"
+                }]
+            }
+        </script>
     </head>
     @php($conBarraInferior = ! request()->routeIs('remisiones.create'))
     <body x-data="{ menuAbierto: false }" x-effect="document.documentElement.style.overflow = menuAbierto ? 'hidden' : ''" @class(['con-bnav' => $conBarraInferior])>
