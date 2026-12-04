@@ -23,13 +23,16 @@ class AuditoriaController extends Controller
     public function index(Request $request): View
     {
         $rango = RangoFechas::desdeRequest($request);
+        $registros = $this->consulta($request, $rango)->paginate(50)->withQueryString();
 
         return view('auditoria.index', [
             'rango' => $rango,
             'usuarioId' => $request->integer('usuario') ?: null,
             'categoria' => $this->categoria($request),
             'usuarios' => User::withTrashed()->orderBy('name')->get(['id', 'name']),
-            'registros' => $this->consulta($request, $rango)->paginate(50)->withQueryString(),
+            'registros' => $registros,
+            // Solo se actualiza sola donde pueden aparecer registros nuevos: la primera página de un periodo que llega hasta hoy.
+            'enVivo' => $registros->onFirstPage() && $rango->hasta->gte(today()),
         ]);
     }
 

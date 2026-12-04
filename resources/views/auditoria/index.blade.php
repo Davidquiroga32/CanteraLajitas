@@ -44,11 +44,17 @@
         </form>
     </section>
 
-    <section class="card">
+    <section class="card" @if ($enVivo) x-data="actualizacionEnVivo(20)" @endif>
         <div class="hd">
             <h2>Registros</h2>
-            <span class="muted text-xs">{{ Formato::numero($registros->total()) }} en el periodo</span>
+            <div class="text-right text-xs">
+                <span class="muted" data-vivo="conteo">{{ Formato::numero($registros->total()) }} en el periodo</span>
+                @if ($enVivo)
+                    <span class="en-vivo" :class="{ pausado }" x-text="estado">En vivo</span>
+                @endif
+            </div>
         </div>
+        <div data-vivo="registros">
         <div class="tw">
             <table class="t t-movil">
                 <thead>
@@ -63,7 +69,7 @@
                 <tbody>
                     @forelse ($registros as $registro)
                         @php($enlace = TextoAuditoria::enlace($registro))
-                        <tr>
+                        <tr data-fila="{{ $registro->id }}">
                             <td class="whitespace-nowrap" data-label="Fecha">{{ Formato::fechaCorta($registro->created_at) }} <span class="mono muted text-[12px]">{{ $registro->created_at->format('H:i') }}</span></td>
                             <td data-label="Usuario">{{ $registro->user->name ?? 'Sin sesión' }}</td>
                             <td class="principal">
@@ -86,5 +92,6 @@
         @if ($registros->hasPages())
             <div class="px-[22px] py-4">{{ $registros->links() }}</div>
         @endif
+        </div>
     </section>
 </x-app-layout>

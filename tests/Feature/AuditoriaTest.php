@@ -139,6 +139,18 @@ class AuditoriaTest extends TestCase
             ->assertDontSee('Entró al sistema');
     }
 
+    public function test_list_refreshes_itself_only_on_the_first_page_of_a_period_reaching_today(): void
+    {
+        $admin = User::factory()->admin()->create();
+        $registro = Auditoria::registrar('sesion.ingreso', $admin, ['automatico' => false], $admin);
+
+        $this->actingAs($admin)->get(route('auditoria.index'))
+            ->assertSee('actualizacionEnVivo(20)', false)
+            ->assertSee('data-fila="'.$registro->id.'"', false);
+        $this->get(route('auditoria.index', ['rango' => 'mes-anterior']))->assertDontSee('actualizacionEnVivo', false);
+        $this->get(route('auditoria.index', ['page' => 2]))->assertDontSee('actualizacionEnVivo', false);
+    }
+
     public function test_audit_export_is_itself_audited(): void
     {
         $admin = User::factory()->admin()->create();

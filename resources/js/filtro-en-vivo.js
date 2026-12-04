@@ -1,3 +1,5 @@
+import { leerPagina, reemplazarZonas } from './zonas-en-vivo';
+
 /**
  * Filtra mientras se escribe: en cada cambio del formulario (GET) pide la misma página
  * con los filtros y reemplaza las zonas marcadas con data-vivo="nombre", sin recargar
@@ -42,12 +44,7 @@ export default () => ({
         try {
             const respuesta = await fetch(url, { headers: { Accept: 'text/html' }, signal: this.controlador.signal });
             if (!respuesta.ok) throw new Error(respuesta.status);
-            const pagina = new DOMParser().parseFromString(await respuesta.text(), 'text/html');
-
-            document.querySelectorAll('[data-vivo]').forEach((zona) => {
-                const nueva = pagina.querySelector(`[data-vivo="${zona.dataset.vivo}"]`);
-                if (nueva) zona.replaceWith(document.importNode(nueva, true));
-            });
+            reemplazarZonas(leerPagina(await respuesta.text()));
             history.replaceState(null, '', url);
             this.cargando = false;
         } catch (error) {

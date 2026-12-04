@@ -320,6 +320,57 @@
         }
     }
 
+    /* ---------- listas que se actualizan solas ---------- */
+    .en-vivo {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 6px;
+        margin-top: 2px;
+        color: var(--ok);
+        font-weight: 600;
+    }
+
+    .en-vivo::before {
+        content: '';
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: currentColor;
+        animation: latido 2s ease-in-out infinite;
+    }
+
+    .en-vivo.pausado {
+        color: var(--muted);
+    }
+
+    .en-vivo.pausado::before {
+        animation: none;
+    }
+
+    @keyframes latido {
+        50% {
+            opacity: 0.25;
+        }
+    }
+
+    tr.fila-nueva > td {
+        animation: fila-nueva 6s ease-out;
+    }
+
+    @keyframes fila-nueva {
+        from,
+        40% {
+            background: var(--orangel);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .en-vivo::before {
+            animation: none;
+        }
+    }
+
     /* ---------- encabezado de página ---------- */
     .ph {
         display: flex;
