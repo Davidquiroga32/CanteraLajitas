@@ -45,6 +45,8 @@ class SeguridadTest extends TestCase
         'GET remisiones/{remision}',
         'GET remisiones/{remision}/imprimir',
         'GET remisiones/{remision}/pdf',
+        // El vendedor anula solo sus remisiones del mismo día (RemisionPolicy::anular).
+        'POST remisiones/{remision}/anular',
     ];
 
     public function test_every_route_is_admin_only_or_reviewed_for_sellers(): void

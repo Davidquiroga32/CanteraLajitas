@@ -56,12 +56,16 @@
             Descargar PDF
         </a>
         <a class="btn pri grande solo-escritorio" href="{{ route('remisiones.create') }}">+ Nueva remisión</a>
-        @if (auth()->user()->isAdmin() && ! $remision->estaAnulada())
+        @can('anular', $remision)
             <button type="button" class="btn grande" style="color: var(--bad); border-color: var(--bad)" x-data @click="$dispatch('open-modal', 'anular')">Anular remisión</button>
-        @endif
+        @endcan
     </div>
 
-    @if (auth()->user()->isAdmin() && ! $remision->estaAnulada())
+    @if (! $remision->estaAnulada() && ! auth()->user()->can('anular', $remision))
+        <p class="muted -mt-3 mb-6 text-[13.5px]">¿Quedó algo mal? Ya pasó el día en que se emitió: pídele al administrador que la anule.</p>
+    @endif
+
+    @can('anular', $remision)
         <x-modal name="anular" :show="$errors->anular->any()" maxWidth="lg" focusable>
             <form method="POST" action="{{ route('remisiones.anular', $remision) }}">
                 @csrf
@@ -89,7 +93,7 @@
                 </div>
             </form>
         </x-modal>
-    @endif
+    @endcan
 
     <section class="card">
         <div class="hd">

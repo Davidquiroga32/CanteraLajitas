@@ -14,4 +14,19 @@ class RemisionPolicy
     {
         return $user->isAdmin() || $remision->vendedor_id === $user->id;
     }
+
+    /**
+     * El administrador anula cualquier remisión. El vendedor solo las suyas y el
+     * mismo día en que las emitió (la remisión solo es válida ese día); después, la
+     * anula el administrador.
+     */
+    public function anular(User $user, Remision $remision): bool
+    {
+        if ($remision->estaAnulada()) {
+            return false;
+        }
+
+        return $user->isAdmin()
+            || ($remision->vendedor_id === $user->id && $remision->emitida_en->isToday());
+    }
 }

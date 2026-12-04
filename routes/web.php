@@ -27,6 +27,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/remisiones/exportar/pdf', [RemisionController::class, 'exportarPdf'])->middleware(RegistrarDescarga::class)->name('remisiones.listado-pdf');
     Route::get('/remisiones/{remision}', [RemisionController::class, 'show'])->whereNumber('remision')->name('remisiones.show');
     Route::get('/remisiones/{remision}/imprimir', [RemisionController::class, 'imprimir'])->whereNumber('remision')->name('remisiones.imprimir');
+    // El vendedor anula sus propias remisiones del día; el administrador, cualquiera (RemisionPolicy).
+    Route::post('/remisiones/{remision}/anular', [RemisionController::class, 'anular'])->whereNumber('remision')->name('remisiones.anular');
     Route::get('/remisiones/{remision}/pdf', [RemisionController::class, 'pdf'])->whereNumber('remision')->name('remisiones.pdf');
     Route::get('/compradores/buscar', [RemisionController::class, 'buscarCompradores'])->name('compradores.buscar');
     Route::get('/compradores', [CompradorController::class, 'index'])->name('compradores.index');
@@ -41,8 +43,6 @@ Route::middleware('auth')->group(function () {
         Route::post('/materiales', [MaterialController::class, 'store'])->name('materiales.store');
         Route::patch('/materiales/{material}', [MaterialController::class, 'update'])->name('materiales.update');
         Route::post('/materiales/{material}/stock', [MaterialController::class, 'ajustarStock'])->name('materiales.stock');
-
-        Route::post('/remisiones/{remision}/anular', [RemisionController::class, 'anular'])->whereNumber('remision')->name('remisiones.anular');
 
         Route::get('/cartera', [CarteraController::class, 'index'])->name('cartera.index');
         Route::get('/cartera/exportar/excel', [CarteraController::class, 'exportarExcel'])->middleware(RegistrarDescarga::class)->name('cartera.excel');

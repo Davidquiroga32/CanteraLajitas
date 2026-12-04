@@ -115,6 +115,8 @@ class RemisionController extends Controller
      */
     public function anular(Request $request, Remision $remision, RemisionService $remisiones): RedirectResponse
     {
+        Gate::authorize('anular', $remision);
+
         $datos = $request->validateWithBag('anular', [
             'motivo' => ['required', 'string', 'min:5', 'max:255'],
         ], [

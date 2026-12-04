@@ -141,13 +141,48 @@ class HistorialRemisionesTest extends TestCase
         $this->assertSame(EstadoRemision::Emitida, $remision->fresh()->estado);
     }
 
-    public function test_seller_cannot_cancel(): void
+    public function test_seller_cancels_own_remision_the_same_day(): void
     {
         $vendedor = User::factory()->create();
-        $remision = Remision::factory()->for($vendedor, 'vendedor')->create();
+        $remision = Remision::factory()->for($vendedor, 'vendedor')->create(['emitida_en' => now()]);
 
-        $this->actingAs($vendedor)->post(route('remisiones.anular', $remision), ['motivo' => 'Quiero anularla'])->assertForbidden();
+        $this->actingAs($vendedor)->get(route('remisiones.show', $remision))->assertSee('Anular remisión');
+        $this->post(route('remisiones.anular', $remision), ['motivo' => 'Se digitó mal la placa'])
+            ->assertRedirect(route('remisiones.show', $remision));
+
+        $remision->refresh();
+        $this->assertSame(EstadoRemision::Anulada, $remision->estado);
+        $this->assertTrue($remision->anuladaPor->is($vendedor));
+    }
+
+    public function test_seller_cannot_cancel_a_remision_from_a_previous_day(): void
+    {
+        $vendedor = User::factory()->create();
+        $remision = Remision::factory()->for($vendedor, 'vendedor')->create(['emitida_en' => now()->subDay()]);
+
+        $this->actingAs($vendedor)->get(route('remisiones.show', $remision))
+            ->assertDontSee('Anular remisión')
+            ->assertSee('pídele al administrador que la anule');
+        $this->post(route('remisiones.anular', $remision), ['motivo' => 'Quiero anularla'])->assertForbidden();
 
         $this->assertSame(EstadoRemision::Emitida, $remision->fresh()->estado);
+    }
+
+    public function test_seller_cannot_cancel_another_sellers_remision(): void
+    {
+        $remision = Remision::factory()->create(['emitida_en' => now()]);
+
+        $this->actingAs(User::factory()->create())->post(route('remisiones.anular', $remision), ['motivo' => 'Quiero anularla'])->assertForbidden();
+
+        $this->assertSame(EstadoRemision::Emitida, $remision->fresh()->estado);
+    }
+
+    public function test_admin_cancels_a_remision_from_any_day(): void
+    {
+        $remision = Remision::factory()->create(['emitida_en' => now()->subDays(10)]);
+
+        $this->actingAs(User::factory()->admin()->create())->post(route('remisiones.anular', $remision), ['motivo' => 'Cliente devolvió el material']);
+
+        $this->assertSame(EstadoRemision::Anulada, $remision->fresh()->estado);
     }
 }
